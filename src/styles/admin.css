@@ -1404,3 +1404,5 @@ a.lich-dong:hover { background: rgba(255,255,255,.12); color: #fff; }
 .bmd-bb span { white-space: nowrap; }
 .bmd-qua.hien { border-color: #CDEFD9; background: #EFFAF3; color: #15803D; }
 .bmd-qua.hien:hover { background: #16A34A; border-color: #16A34A; color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.3); }
+.bmd-qua.an { border-color: #E3DCE8; background: #F6F3F8; color: #5C5363; }
+.bmd-qua.an:hover { background: #5C5363; border-color: #5C5363; color: #fff; box-shadow: 0 6px 16px rgba(23,17,26,.2); }

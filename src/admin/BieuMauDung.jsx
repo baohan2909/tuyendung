@@ -66,6 +66,19 @@ export default function BieuMauDung({ ct, setCt }) {
       return { ...c, truong: con }
     })
   }
+  // Tạm ẩn: quản trị tối cao ẩn được cả trường đang khóa (tự mở khóa)
+  const an = (t) => {
+    if (t.khoa) {
+      if (!(laQT && t.mo_duoc)) return
+      setCt((c) => {
+        const con = c.truong.filter((x) => x.ma !== t.ma)
+        const cuoi = con.map((x) => x.phan).lastIndexOf(AN)
+        con.splice(cuoi < 0 ? con.length : cuoi + 1, 0, { ...t, khoa: false, mo_khoa: true, phan: AN, bat_buoc: false, tu_phan: t.phan })
+        return { ...c, truong: con }
+      })
+    } else datVao(t.ma, AN)
+    bao('Đã ẩn “' + t.nhan + '” — xem ở nhóm Đang ẩn cuối cột trái')
+  }
   const choCu = (t) => (phan.some((p) => p.ma === t.tu_phan) || (t.phan === AN && t.tu_phan === BO_SUNG) ? t.tu_phan : phan[phan.length - 1].ma)
   const tenCho = (ma) => (ma === BO_SUNG ? 'Bổ sung sau' : 'Phần ' + (phan.findIndex((p) => p.ma === ma) + 1))
   const veLai = (t) => datVao(t.ma, choCu(t))
@@ -139,6 +152,7 @@ export default function BieuMauDung({ ct, setCt }) {
                     <span>Bắt buộc</span>
                   </label>
                   <div className="bmd-chon hang">
+                    {g.kieu !== 'an' && (!khoa || (laQT && t.mo_duoc)) && <button type="button" className="bmd-qua an" onClick={() => an(t)}><EyeOff size={13} strokeWidth={2.6} />Ẩn</button>}
                     {!khoa && laPhan && <button type="button" className="bmd-qua" onClick={() => datVao(t.ma, BO_SUNG)}>Bổ sung sau<ArrowRight size={13} strokeWidth={2.6} /></button>}
                     {!khoa && g.kieu === 'bs' && <button type="button" className="bmd-qua ve" onClick={() => veLai(t)}><ArrowLeft size={13} strokeWidth={2.6} />Về {tenCho(choCu(t))}</button>}
                     {!khoa && g.kieu === 'an' && <button type="button" className="bmd-qua hien" onClick={() => veLai(t)}><Eye size={13} strokeWidth={2.6} />Hiện lại · {tenCho(choCu(t))}</button>}
@@ -152,7 +166,6 @@ export default function BieuMauDung({ ct, setCt }) {
                     <IconBtn icon={ArrowUp} nhan="Lên" co="sm" size={15} onClick={() => doi(t.ma, -1)} disabled={i === 0} />
                     <IconBtn icon={ArrowDown} nhan="Xuống" co="sm" size={15} onClick={() => doi(t.ma, 1)} disabled={i === ds.length - 1} />
                     <IconBtn icon={Pencil} nhan="Sửa" co="sm" size={15} onClick={() => setSua({ t })} />
-                    {!khoa && g.kieu !== 'an' && <IconBtn icon={EyeOff} nhan="Tạm ẩn câu hỏi" co="sm" size={15} onClick={() => { datVao(t.ma, AN); bao('Đã ẩn “' + t.nhan + '” — xem ở nhóm Đang ẩn') }} />}
                     {t.tu_them && <IconBtn icon={Trash2} nhan="Xóa câu hỏi" co="sm" size={15} onClick={() => xoaTruong(t.ma)} />}
                   </div>
                 </div>
