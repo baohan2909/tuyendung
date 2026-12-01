@@ -1402,3 +1402,5 @@ a.lich-dong:hover { background: rgba(255,255,255,.12); color: #fff; }
 .bmd-mo.lai:hover { background: #F59E0B; border-color: #F59E0B; color: #fff; box-shadow: 0 4px 14px rgba(245,158,11,.35); }
 .bmd-nhan { flex-wrap: wrap; }
 .bmd-bb span { white-space: nowrap; }
+.bmd-qua.hien { border-color: #CDEFD9; background: #EFFAF3; color: #15803D; }
+.bmd-qua.hien:hover { background: #16A34A; border-color: #16A34A; color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.3); }
