@@ -5,6 +5,13 @@ import { Btn, Chips, Field, IconBtn, Modal, Switch, useToast } from '../componen
 import { useStaff } from './context'
 
 const dsDong = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean)
+const CANH = {
+  email: 'Ứng viên không để lại email sẽ không nhận được thư hẹn phỏng vấn / kết quả — chỉ xem được ở mục Tra cứu.',
+  ho_ten: 'Hồ sơ không có họ tên sẽ hiện trống tên trong danh sách; phải có họ tên mới chuyển được sang Đang làm việc.',
+  sdt: 'Không có số điện thoại thì không gọi, không tra cứu bằng SĐT được; trang bổ sung mở bằng mã hồ sơ. Phải có SĐT mới chuyển được sang Đang làm việc.',
+  vi_tri_id: 'Không chọn vị trí thì không có câu hỏi riêng theo vị trí, báo cáo theo vị trí để trống.',
+  ngay_sinh: 'Không có ngày sinh thì không tính được tuổi, bộ lọc tuổi bỏ qua hồ sơ này.'
+}
 const maMoi = (tien) => tien + Math.random().toString(36).slice(2, 7)
 
 // Trình dựng cấu trúc biểu mẫu: chia phần, thêm/bớt câu hỏi, chuyển sang "bổ sung sau khi trúng tuyển"
@@ -12,7 +19,7 @@ export default function BieuMauDung({ ct, setCt }) {
   const [sua, setSua] = useState(null) // { moi?, t }
   const s = useStaff()
   const bao = useToast()
-  const laQT = !!s.laQT
+  const laQT = !!s.laToiCao // chỉ quản trị tối cao được mở/khóa trường cố định
   const { phan, truong } = ct
   const nhom = [
     ...phan.map((p, i) => ({ ma: p.ma, p, so: i + 1 })),
@@ -94,12 +101,12 @@ export default function BieuMauDung({ ct, setCt }) {
               {ds.length === 0 && <div className="bmd-trong">{laPhan ? 'Chưa có câu hỏi — chuyển câu hỏi vào bằng ô “Đặt ở”.' : 'Chưa có câu nào.'}</div>}
               {ds.map((t, i) => {
                 const khoa = t.khoa || (t.mo_khoa && !laQT)
-                const thieuEmail = t.ma === 'email' && t.mo_khoa && (!t.bat_buoc || t.phan === BO_SUNG || t.phan === AN)
+                const loiLong = t.mo_khoa && (!t.bat_buoc || t.phan === BO_SUNG || t.phan === AN) ? CANH[t.ma] : null
                 return (
                 <div key={t.ma} className={'bmd-dong' + (khoa ? ' khoa' : '')}>
                   <div className="gian bmd-nd">
                     <div className="bmd-nhan">
-                      {t.khoa && <span className="bmd-khoa tinh" title={t.mo_duoc ? 'Chỉ quản trị mở khóa được' : 'Trường hệ thống — dùng để tra cứu, liên hệ và phân loại hồ sơ'}><Lock size={12} /></span>}
+                      {t.khoa && <span className="bmd-khoa tinh" title="Chỉ quản trị tối cao mở khóa được"><Lock size={12} /></span>}
                       {t.mo_khoa && <span className="bmd-khoa mo tinh" title="Quản trị đã mở khóa"><LockOpen size={12} /></span>}
                       {t.nhan || <i className="muted">(chưa đặt tên)</i>}
                       {laQT && t.mo_duoc && t.khoa && <button type="button" className="bmd-mo" onClick={() => moKhoa(t)}><LockOpen size={13} strokeWidth={2.4} />Mở khóa</button>}
@@ -111,7 +118,7 @@ export default function BieuMauDung({ ct, setCt }) {
                       {t.mo_khoa && <span className="the vang">Đã mở khóa</span>}
                       {t.lua_chon?.length > 0 && (t.kieu === 'chon' || t.kieu === 'chon_nhieu') && <span className="nho muted">{t.lua_chon.slice(0, 3).join(' · ')}{t.lua_chon.length > 3 ? ' …' : ''}</span>}
                     </div>
-                    {thieuEmail && <div className="bmd-canh">Ứng viên không để lại email sẽ không nhận được thư hẹn phỏng vấn / kết quả — chỉ xem được ở mục Tra cứu.</div>}
+                    {loiLong && <div className="bmd-canh">{loiLong}</div>}
                   </div>
                   <label className="bmd-bb" title={khoa ? 'Trường cố định luôn bắt buộc' : ''}>
                     <Switch on={!!t.bat_buoc} onDoi={(v) => !khoa && datTruong(t.ma, { bat_buoc: v })} nhan="Bắt buộc" />
@@ -136,7 +143,7 @@ export default function BieuMauDung({ ct, setCt }) {
         })}
       </div>
       <p className="nho muted" style={{ marginTop: 12, lineHeight: 1.6 }}>
-        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa luôn nằm trên trang ứng tuyển và luôn bắt buộc. Họ tên, điện thoại, vị trí là trường hệ thống, không mở được. Ngày sinh, giới tính, email: {laQT ? <>bấm nút “Mở khóa” cạnh tên trường (chỉ tài khoản quản trị)</> : <>chỉ tài khoản quản trị mở khóa được</>}. Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
+        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa luôn nằm trên trang ứng tuyển và luôn bắt buộc. {laQT ? <>Bấm “Mở khóa” cạnh tên trường để chỉnh như câu thường.</> : <>Chỉ quản trị tối cao mở khóa được.</>} Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
       </p>
       <SuaCauHoi mo={!!sua} sua={sua} ct={ct} dong={() => setSua(null)} luu={luuSua} />
     </section>

@@ -23,11 +23,11 @@ export const PHAN_MAC_DINH = [
 
 // Trường có sẵn: cot = cột trong hồ sơ (hoặc tl:<khóa> lưu trong tra_loi_them); khoa = luôn ở trang ứng tuyển, luôn bắt buộc
 export const TRUONG_GOC = [
-  { ma: 'ho_ten', nhan: 'Họ và tên', kieu: 'chu', phan: 'p1', bat_buoc: true, khoa: true, placeholder: 'Nguyễn Thị Lan', cot: 'ho_ten' },
-  { ma: 'sdt', nhan: 'Điện thoại', kieu: 'sdt', phan: 'p1', bat_buoc: true, khoa: true, placeholder: '09xx xxx xxx', cot: 'sdt', nua: true },
+  { ma: 'ho_ten', nhan: 'Họ và tên', kieu: 'chu', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, placeholder: 'Nguyễn Thị Lan', cot: 'ho_ten' },
+  { ma: 'sdt', nhan: 'Điện thoại', kieu: 'sdt', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, placeholder: '09xx xxx xxx', cot: 'sdt', nua: true },
   { ma: 'ngay_sinh', nhan: 'Ngày sinh', kieu: 'ngay', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, cot: 'ngay_sinh', nua: true },
   { ma: 'gioi_tinh', nhan: 'Giới tính', kieu: 'chon', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, lua_chon: ['Nữ', 'Nam'], cot: 'tl:Giới tính' },
-  { ma: 'vi_tri_id', nhan: 'Bạn muốn làm', kieu: 'vi_tri', phan: 'p1', bat_buoc: true, khoa: true, cot: 'vi_tri_id' },
+  { ma: 'vi_tri_id', nhan: 'Bạn muốn làm', kieu: 'vi_tri', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, cot: 'vi_tri_id' },
   { ma: 'email', nhan: 'Email', kieu: 'email', phan: 'p2', bat_buoc: true, khoa: true, mo_duoc: true, placeholder: 'ban@gmail.com', goi_y: 'Nón Sơn gửi kết quả tuyển dụng qua email này', cot: 'email' },
   { ma: 'chieu_cao', nhan: 'Chiều cao (cm)', kieu: 'so', phan: 'p2', bat_buoc: true, placeholder: '160', min: 100, max: 230, cot: 'chieu_cao', nua: true },
   { ma: 'can_nang', nhan: 'Cân nặng (kg)', kieu: 'so', phan: 'p2', bat_buoc: true, placeholder: '50', min: 30, max: 200, cot: 'can_nang', nua: true },

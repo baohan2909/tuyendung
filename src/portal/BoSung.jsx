@@ -79,7 +79,7 @@ export default function BoSung() {
     <PortalShell hero={HERO} phai={<span className="buoc" style={{ letterSpacing: '.14em', fontWeight: 700 }}>{hs.ma}</span>}>
       <div className="ut-dau">
         <div className="gian">
-          <p className="eyebrow">Xin chào {tenGoi(hs.ten)}</p>
+          <p className="eyebrow">Xin chào {tenGoi(hs.ten) || "bạn"}</p>
           <h2 className="buoc-ten" style={{ marginTop: 4 }}>Thông tin nhận việc</h2>
           <p className="buoc-mo-ta" style={{ marginTop: 2 }}>{hs.vi_tri}{hs.luc ? ' · đã bổ sung ' + fmtNgayGio(hs.luc) : ''}</p>
         </div>
@@ -92,8 +92,8 @@ export default function BoSung() {
         <section className="ut-phan">
           <div className="form-cot">
             {nhomDong(ds).map((x) => Array.isArray(x)
-              ? <div key={x[0].ma} className="luoi-2">{x.map((t) => <TruongBieuMau key={t.ma} t={t} f={f} setF={(fn) => { setF(fn); setLoi({}) }} loi={loi[t.ma]} />)}</div>
-              : <TruongBieuMau key={x.ma} t={x} f={f} setF={(fn) => { setF(fn); setLoi({}) }} loi={loi[x.ma]} />)}
+              ? <div key={x[0].ma} className="luoi-2">{x.map((t) => <TruongBieuMau key={t.ma} t={t} f={f} setF={(fn) => { setF(fn); setLoi({}) }} loi={loi[t.ma]} viTri={cfg?.vi_tri || []} />)}</div>
+              : <TruongBieuMau key={x.ma} t={x} f={f} setF={(fn) => { setF(fn); setLoi({}) }} loi={loi[x.ma]} viTri={cfg?.vi_tri || []} />)}
           </div>
         </section>
       )}

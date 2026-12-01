@@ -70,7 +70,8 @@ export default function Apply() {
   const maxVideo = (form.max_video_mb ?? 500) * 1048576
   const maxAnhB = (form.max_anh_mb ?? 30) * 1048576
   const viTri = cfg?.vi_tri || []
-  const vt = viTri.find((v) => v.id === f.vi_tri_id)
+  const coViTri = cauTruc(form).truong.some((t) => t.ma === 'vi_tri_id' && t.phan !== 'bo_sung' && t.phan !== 'an')
+  const vt = coViTri ? viTri.find((v) => v.id === f.vi_tri_id) : null
   // Câu hỏi riêng theo vị trí: hiện ở cuối phần cuối cùng
   const cauHoiVT = (vt?.cau_hoi_them || []).filter((q) => q && q.cau_hoi)
     .map((q) => ({ ma: 'vt:' + q.cau_hoi, nhan: q.cau_hoi, kieu: q.lua_chon?.length ? 'chon' : 'chu', lua_chon: q.lua_chon, bat_buoc: !!q.bat_buoc, cot: 'tl:' + q.cau_hoi }))
@@ -86,7 +87,7 @@ export default function Apply() {
     if (!hien.has('tl:Giới tính')) delete tl['Giới tính']
     const lay = (cot, v) => (hien.has(cot) ? v : '')
     return {
-      ho_ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: lay('email', (f.email || '').trim()), ngay_sinh: lay('ngay_sinh', f.ngay_sinh), vi_tri_id: f.vi_tri_id,
+      ho_ten: lay('ho_ten', dongVN(f.ho_ten)), sdt: lay('sdt', chuanSdt(f.sdt)), email: lay('email', (f.email || '').trim()), ngay_sinh: lay('ngay_sinh', f.ngay_sinh), vi_tri_id: hien.has('vi_tri_id') ? f.vi_tri_id : null,
       chieu_cao: lay('chieu_cao', f.chieu_cao), can_nang: lay('can_nang', f.can_nang), cho_o: lay('cho_o', dongVN(f.cho_o)), khu_vuc_mong_muon: lay('khu_vuc_mong_muon', dongVN(f.khu_vuc_mong_muon)),
       hoc_van: lay('hoc_van', f.hoc_van === 'Khác' ? 'Khác: ' + dongVN(f.hoc_van_khac) : f.hoc_van), dinh_huong: lay('dinh_huong', f.dinh_huong),
       kinh_nghiem: lay('kinh_nghiem', (f.kinh_nghiem || '').trim()), an_tuong: lay('an_tuong', (f.an_tuong || '').trim()), thu_nhap_mong_muon: lay('thu_nhap_mong_muon', dongVN(f.thu_nhap_mong_muon)),
@@ -211,7 +212,7 @@ export default function Apply() {
       const tl = {}
       tep.forEach((t) => { if (t.loai === 'video' && t.thoiLuong) tl[t.path] = Math.round(t.thoiLuong * 10) / 10 })
       const r = await rpc('td_nop_ho_so', { p_id: nhap.id, p: { ...payload(), tep: tep.map((t) => t.path), thoi_luong: tl } })
-      setKetQua({ ma: r.ma, ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: payload().email })
+      { const g = payload(); setKetQua({ ma: r.ma, ten: g.ho_ten || '', sdt: g.sdt || '', email: g.email }) }
       try { localStorage.removeItem(KHOA) } catch (e) { /* bỏ qua */ }
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -342,11 +343,11 @@ function HoanTat({ kq }) {
   const [daChep, setDaChep] = useState(false)
   const chep = () => { navigator.clipboard?.writeText(kq.ma).then(() => { setDaChep(true); setTimeout(() => setDaChep(false), 1800) }) }
   return (
-    <PortalShell hero={['Gửi hồ sơ', 'thành công!', 'Cảm ơn ' + tenGoi(kq.ten)]} xong>
+    <PortalShell hero={['Gửi hồ sơ', 'thành công!', 'Cảm ơn ' + (tenGoi(kq.ten) || 'bạn')]} xong>
       <div className="cot" style={{ alignItems: 'center', textAlign: 'center', gap: 12, paddingTop: 6 }}>
         <span className="dau-tich"><Check size={34} color="#fff" strokeWidth={3} /></span>
         <h2 style={{ fontSize: 22, fontWeight: 800 }}>Nón Sơn đã nhận hồ sơ</h2>
-        <p className="muted" style={{ fontSize: 14, maxWidth: 360 }}>Chúng tôi sẽ liên hệ qua số <b style={{ color: 'var(--ink)' }}>{fmtSdt(kq.sdt)}</b> trong thời gian sớm nhất. Hãy để ý điện thoại và Zalo nhé.</p>
+        <p className="muted" style={{ fontSize: 14, maxWidth: 360 }}>{kq.sdt ? <>Chúng tôi sẽ liên hệ qua số <b style={{ color: 'var(--ink)' }}>{fmtSdt(kq.sdt)}</b> trong thời gian sớm nhất. Hãy để ý điện thoại và Zalo nhé.</> : <>Nón Sơn sẽ xem hồ sơ và phản hồi sớm nhất. Hãy giữ lại mã hồ sơ để tra cứu.</>}</p>
       </div>
       <div className="xong-ma">
         <div className="glow hong" style={{ width: 160, height: 160, right: -50, top: -60, opacity: 0.6, filter: 'blur(50px)', zIndex: -1 }} />
@@ -377,14 +378,14 @@ function HoanTat({ kq }) {
             <b><Search size={16} /> Tra cứu ngay tại trang tuyển dụng</b>
             <p>Bấm <strong>Tra cứu</strong> ở đầu trang, nhập <strong>số điện thoại</strong> đã đăng ký là xem được kết quả, lịch phỏng vấn và thông tin nhận việc.</p>
             <div className="hdk-gia-lap" aria-hidden="true">
-              <span className="o-nhap"><Smartphone size={15} />{fmtSdt(kq.sdt)}</span>
+              <span className="o-nhap"><Smartphone size={15} />{kq.sdt ? fmtSdt(kq.sdt) : kq.ma}</span>
               <span className="nut-gl">Tra cứu</span>
             </div>
           </div>
         </div>
       </div>
       <div className="chan-form" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-        <Link to={'/tra-cuu?ma=' + encodeURIComponent(kq.ma) + '&sdt=' + kq.sdt} className="btn den lg co-orb rong" style={{ textDecoration: 'none' }}>
+        <Link to={'/tra-cuu?ma=' + encodeURIComponent(kq.ma) + (kq.sdt ? '&sdt=' + kq.sdt : '')} className="btn den lg co-orb rong" style={{ textDecoration: 'none' }}>
           Tra cứu hồ sơ <span className="orb"><Search size={17} strokeWidth={2.6} /></span>
         </Link>
         <p className="nho muted hang" style={{ justifyContent: 'center', gap: 6 }}><ShieldCheck size={14} /> Thông tin của bạn được bảo mật, chỉ bộ phận tuyển dụng xem được.</p>

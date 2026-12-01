@@ -36,7 +36,7 @@ export default function TheBoSung({ h, coSua, onDoi }) {
       </div>
       <dl className="cap-tl gon" style={{ marginTop: 10 }}>
         {ds.map((t) => {
-          const v = hienGT(layGT(t, h))
+          const v = t.ma === 'vi_tri_id' ? (h.vi_tri || '') : hienGT(layGT(t, h))
           return [<dt key={t.ma + 'k'}>{t.nhan}{t.bat_buoc && <i style={{ color: 'var(--pink)' }}> *</i>}</dt>, <dd key={t.ma + 'v'} className={v ? '' : 'muted'}>{v || '—'}</dd>]
         })}
       </dl>
@@ -46,6 +46,7 @@ export default function TheBoSung({ h, coSua, onDoi }) {
 }
 
 function SuaBoSung({ h, ds, f0, dong, xong }) {
+  const s = useStaff()
   const bao = useToast()
   const [f, setF] = useState(f0)
   const [dang, setDang] = useState(false)
@@ -58,8 +59,8 @@ function SuaBoSung({ h, ds, f0, dong, xong }) {
     <Modal mo dong={dong} tieuDe="Sửa thông tin bổ sung" moTa={h.ho_ten + ' · ' + h.ma} chan={<><Btn kieu="trong" onClick={dong}>Hủy</Btn><Btn kieu="den" loading={dang} onClick={luu}>Lưu</Btn></>}>
       <div className="cot" style={{ gap: 12 }}>
         {nhomDong(ds).map((x) => Array.isArray(x)
-          ? <div key={x[0].ma} className="luoi-2">{x.map((t) => <TruongBieuMau key={t.ma} gon t={{ ...t, bat_buoc: false }} f={f} setF={setF} />)}</div>
-          : <TruongBieuMau key={x.ma} gon t={{ ...x, bat_buoc: false }} f={f} setF={setF} />)}
+          ? <div key={x[0].ma} className="luoi-2">{x.map((t) => <TruongBieuMau key={t.ma} gon t={{ ...t, bat_buoc: false }} f={f} setF={setF} viTri={s.dm.viTri} />)}</div>
+          : <TruongBieuMau key={x.ma} gon t={{ ...x, bat_buoc: false }} f={f} setF={setF} viTri={s.dm.viTri} />)}
       </div>
     </Modal>
   )
