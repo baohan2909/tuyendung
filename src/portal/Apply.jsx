@@ -81,11 +81,12 @@ export default function Apply() {
   const dsHien = phan.flatMap((p) => p.truong)
 
   const payload = useCallback(() => {
-    const tl = { ...f.tra_loi_them }
     const hien = new Set(dsHien.map((t) => t.cot))
+    const tl = { ...f.tra_loi_them }
+    if (!hien.has('tl:Giới tính')) delete tl['Giới tính']
     const lay = (cot, v) => (hien.has(cot) ? v : '')
     return {
-      ho_ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: f.email.trim(), ngay_sinh: f.ngay_sinh, vi_tri_id: f.vi_tri_id,
+      ho_ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: lay('email', (f.email || '').trim()), ngay_sinh: lay('ngay_sinh', f.ngay_sinh), vi_tri_id: f.vi_tri_id,
       chieu_cao: lay('chieu_cao', f.chieu_cao), can_nang: lay('can_nang', f.can_nang), cho_o: lay('cho_o', dongVN(f.cho_o)), khu_vuc_mong_muon: lay('khu_vuc_mong_muon', dongVN(f.khu_vuc_mong_muon)),
       hoc_van: lay('hoc_van', f.hoc_van === 'Khác' ? 'Khác: ' + dongVN(f.hoc_van_khac) : f.hoc_van), dinh_huong: lay('dinh_huong', f.dinh_huong),
       kinh_nghiem: lay('kinh_nghiem', (f.kinh_nghiem || '').trim()), an_tuong: lay('an_tuong', (f.an_tuong || '').trim()), thu_nhap_mong_muon: lay('thu_nhap_mong_muon', dongVN(f.thu_nhap_mong_muon)),
@@ -101,7 +102,7 @@ export default function Apply() {
       const e = kiemTruong(t, layGT(t, f), { khac })
       if (e) l[t.ma] = e
     }
-    if (!l.ngay_sinh && f.ngay_sinh) {
+    if (!l.ngay_sinh && f.ngay_sinh && dsHien.some((t) => t.ma === 'ngay_sinh')) {
       const n = new Date().getFullYear() - Number(f.ngay_sinh.slice(0, 4))
       if (n < 15 || n > 70) l.ngay_sinh = 'Ngày sinh chưa hợp lệ'
     }
@@ -210,7 +211,7 @@ export default function Apply() {
       const tl = {}
       tep.forEach((t) => { if (t.loai === 'video' && t.thoiLuong) tl[t.path] = Math.round(t.thoiLuong * 10) / 10 })
       const r = await rpc('td_nop_ho_so', { p_id: nhap.id, p: { ...payload(), tep: tep.map((t) => t.path), thoi_luong: tl } })
-      setKetQua({ ma: r.ma, ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: f.email.trim() })
+      setKetQua({ ma: r.ma, ten: dongVN(f.ho_ten), sdt: chuanSdt(f.sdt), email: payload().email })
       try { localStorage.removeItem(KHOA) } catch (e) { /* bỏ qua */ }
       window.scrollTo({ top: 0 })
     } catch (e) {
@@ -357,8 +358,8 @@ function HoanTat({ kq }) {
         </div>
       </div>
       <div className="huong-dan-kq">
-        <p className="hdk-tieu">Nhận kết quả phỏng vấn bằng 1 trong 2 cách</p>
-        <div className="hdk-the">
+        <p className="hdk-tieu">{kq.email ? 'Nhận kết quả phỏng vấn bằng 1 trong 2 cách' : 'Cách nhận kết quả phỏng vấn'}</p>
+        {kq.email && <div className="hdk-the">
           <span className="hdk-so">1</span>
           <div className="gian">
             <b><Mail size={16} /> Qua email</b>
@@ -369,9 +370,9 @@ function HoanTat({ kq }) {
               <span><Tag size={14} />Quảng cáo</span>
             </div>
           </div>
-        </div>
+        </div>}
         <div className="hdk-the">
-          <span className="hdk-so">2</span>
+          <span className="hdk-so">{kq.email ? 2 : 1}</span>
           <div className="gian">
             <b><Search size={16} /> Tra cứu ngay tại trang tuyển dụng</b>
             <p>Bấm <strong>Tra cứu</strong> ở đầu trang, nhập <strong>số điện thoại</strong> đã đăng ký là xem được kết quả, lịch phỏng vấn và thông tin nhận việc.</p>

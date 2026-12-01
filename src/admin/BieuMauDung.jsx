@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, EyeOff, Lock, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, EyeOff, Lock, LockOpen, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { AN, BO_SUNG, KIEU, tenKieu } from '../lib/bieuMau'
-import { Btn, Chips, Field, IconBtn, Modal, Switch } from '../components/ui'
+import { Btn, Chips, Field, IconBtn, Modal, Switch, useToast } from '../components/ui'
+import { useStaff } from './context'
 
 const dsDong = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean)
 const maMoi = (tien) => tien + Math.random().toString(36).slice(2, 7)
@@ -9,6 +10,9 @@ const maMoi = (tien) => tien + Math.random().toString(36).slice(2, 7)
 // Trình dựng cấu trúc biểu mẫu: chia phần, thêm/bớt câu hỏi, chuyển sang "bổ sung sau khi trúng tuyển"
 export default function BieuMauDung({ ct, setCt }) {
   const [sua, setSua] = useState(null) // { moi?, t }
+  const s = useStaff()
+  const bao = useToast()
+  const laQT = !!s.laQT
   const { phan, truong } = ct
   const nhom = [
     ...phan.map((p, i) => ({ ma: p.ma, p, so: i + 1 })),
@@ -18,7 +22,7 @@ export default function BieuMauDung({ ct, setCt }) {
   const datTruong = (ma, o) => setCt((c) => ({ ...c, truong: c.truong.map((t) => (t.ma === ma ? { ...t, ...o } : t)) }))
   const chuyen = (ma, den) => setCt((c) => {
     const t = c.truong.find((x) => x.ma === ma)
-    return { ...c, truong: [...c.truong.filter((x) => x.ma !== ma), { ...t, phan: den }] }
+    return { ...c, truong: [...c.truong.filter((x) => x.ma !== ma), { ...t, phan: den, bat_buoc: den === AN ? false : t.bat_buoc }] }
   })
   const doi = (ma, huong) => setCt((c) => {
     const ds = [...c.truong]
@@ -38,6 +42,9 @@ export default function BieuMauDung({ ct, setCt }) {
   })
   const xoaPhan = (ma) => setCt((c) => ({ ...c, phan: c.phan.filter((p) => p.ma !== ma) }))
   const themPhan = () => setCt((c) => ({ ...c, phan: [...c.phan, { ma: maMoi('p'), ten: 'Phần mới', mo_ta: '' }] }))
+  // Quản trị mở/khóa lại ngày sinh, giới tính, email
+  const moKhoa = (t) => { datTruong(t.ma, { khoa: false, mo_khoa: true }); bao('Đã mở khóa “' + t.nhan + '” — nhớ bấm Lưu biểu mẫu') }
+  const khoaLai = (t) => setCt((c) => ({ ...c, truong: c.truong.map((x) => (x.ma === t.ma ? { ...x, khoa: true, mo_khoa: false, bat_buoc: true, phan: c.phan.some((p) => p.ma === x.phan) ? x.phan : c.phan[0].ma } : x)) }))
   const xoaTruong = (ma) => setCt((c) => ({ ...c, truong: c.truong.filter((t) => t.ma !== ma) }))
   const luuSua = (t) => {
     setCt((c) => (c.truong.some((x) => x.ma === t.ma)
@@ -85,24 +92,37 @@ export default function BieuMauDung({ ct, setCt }) {
                 )}
               </div>
               {ds.length === 0 && <div className="bmd-trong">{laPhan ? 'Chưa có câu hỏi — chuyển câu hỏi vào bằng ô “Đặt ở”.' : 'Chưa có câu nào.'}</div>}
-              {ds.map((t, i) => (
-                <div key={t.ma} className={'bmd-dong' + (t.khoa ? ' khoa' : '')}>
+              {ds.map((t, i) => {
+                const khoa = t.khoa || (t.mo_khoa && !laQT)
+                const thieuEmail = t.ma === 'email' && t.mo_khoa && (!t.bat_buoc || t.phan === BO_SUNG || t.phan === AN)
+                return (
+                <div key={t.ma} className={'bmd-dong' + (khoa ? ' khoa' : '')}>
                   <div className="gian bmd-nd">
-                    <div className="bmd-nhan">{t.khoa && <Lock size={12} />} {t.nhan || <i className="muted">(chưa đặt tên)</i>}</div>
+                    <div className="bmd-nhan">
+                      {t.khoa && (laQT && t.mo_duoc
+                        ? <button type="button" className="bmd-khoa" title="Mở khóa (chỉ quản trị)" onClick={() => moKhoa(t)}><Lock size={12} /></button>
+                        : <span className="bmd-khoa tinh" title={t.mo_duoc ? 'Chỉ quản trị mở khóa được' : 'Trường hệ thống — dùng để tra cứu, liên hệ và phân loại hồ sơ'}><Lock size={12} /></span>)}
+                      {t.mo_khoa && (laQT
+                        ? <button type="button" className="bmd-khoa mo" title="Khóa lại" onClick={() => khoaLai(t)}><LockOpen size={12} /></button>
+                        : <span className="bmd-khoa mo tinh" title="Quản trị đã mở khóa"><LockOpen size={12} /></span>)}
+                      {t.nhan || <i className="muted">(chưa đặt tên)</i>}
+                    </div>
                     <div className="bmd-meta">
                       <span className="the">{tenKieu(t.kieu)}</span>
                       {t.tu_them ? <span className="the hong">Câu tự thêm</span> : <span className="the">Có sẵn</span>}
+                      {t.mo_khoa && <span className="the vang">Đã mở khóa</span>}
                       {t.lua_chon?.length > 0 && (t.kieu === 'chon' || t.kieu === 'chon_nhieu') && <span className="nho muted">{t.lua_chon.slice(0, 3).join(' · ')}{t.lua_chon.length > 3 ? ' …' : ''}</span>}
                     </div>
+                    {thieuEmail && <div className="bmd-canh">Ứng viên không để lại email sẽ không nhận được thư hẹn phỏng vấn / kết quả — chỉ xem được ở mục Tra cứu.</div>}
                   </div>
-                  <label className="bmd-bb" title={t.khoa ? 'Trường cố định luôn bắt buộc' : ''}>
-                    <Switch on={!!t.bat_buoc} onDoi={(v) => !t.khoa && datTruong(t.ma, { bat_buoc: v })} nhan="Bắt buộc" />
+                  <label className="bmd-bb" title={khoa ? 'Trường cố định luôn bắt buộc' : ''}>
+                    <Switch on={!!t.bat_buoc} onDoi={(v) => !khoa && datTruong(t.ma, { bat_buoc: v })} nhan="Bắt buộc" />
                     <span>Bắt buộc</span>
                   </label>
-                  <select className="chon-nho bmd-chon" value={t.phan} onChange={(e) => chuyen(t.ma, e.target.value)} aria-label="Đặt ở">
+                  <select className="chon-nho bmd-chon" value={t.phan} onChange={(e) => chuyen(t.ma, e.target.value)} aria-label="Đặt ở" disabled={t.mo_khoa && !laQT}>
                     {phan.map((p, k) => <option key={p.ma} value={p.ma}>Phần {k + 1} · {p.ten}</option>)}
-                    {!t.khoa && <option value={BO_SUNG}>Bổ sung sau khi trúng tuyển</option>}
-                    {!t.khoa && <option value={AN}>Không dùng</option>}
+                    {!khoa && <option value={BO_SUNG}>Bổ sung sau khi trúng tuyển</option>}
+                    {!khoa && <option value={AN}>Không dùng</option>}
                   </select>
                   <div className="hang bmd-nut">
                     <IconBtn icon={ArrowUp} nhan="Lên" co="sm" size={15} onClick={() => doi(t.ma, -1)} disabled={i === 0} />
@@ -111,13 +131,14 @@ export default function BieuMauDung({ ct, setCt }) {
                     {t.tu_them && <IconBtn icon={Trash2} nhan="Xóa câu hỏi" co="sm" size={15} onClick={() => xoaTruong(t.ma)} />}
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           )
         })}
       </div>
       <p className="nho muted" style={{ marginTop: 12, lineHeight: 1.6 }}>
-        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa (họ tên, điện thoại, ngày sinh, giới tính, vị trí, email) luôn nằm trên trang ứng tuyển và luôn bắt buộc. Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
+        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa luôn nằm trên trang ứng tuyển và luôn bắt buộc. Họ tên, điện thoại, vị trí là trường hệ thống, không mở được. Ngày sinh, giới tính, email: {laQT ? <>bấm vào ổ khóa để mở (chỉ tài khoản quản trị)</> : <>chỉ tài khoản quản trị mở khóa được</>}. Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
       </p>
       <SuaCauHoi mo={!!sua} sua={sua} ct={ct} dong={() => setSua(null)} luu={luuSua} />
     </section>

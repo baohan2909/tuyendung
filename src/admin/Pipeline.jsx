@@ -93,7 +93,7 @@ export default function Pipeline() {
       onClick={() => nav('/quantri/ung-vien/' + r.id)}>
       <div className="hang">
         <Avatar ten={r.ho_ten} path={r.anh} co="sm" />
-        <div className="gian"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={11} fill="#F5A524" color="#F5A524" />}</b><div className="meta cat">{r.tuoi} tuổi · {r.khu_vuc_mong_muon || r.cho_o}</div></div>
+        <div className="gian"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={11} fill="#F5A524" color="#F5A524" />}</b><div className="meta cat">{r.tuoi != null && r.tuoi + ' tuổi · '}{r.khu_vuc_mong_muon || r.cho_o}</div></div>
         {coKeo && <span onClick={(e) => e.stopPropagation()}><MenuGiaiDoan hienTai={r.trang_thai} nut={<button className="icon-btn xs mem" aria-label="Chuyển trạng thái"><MoreHorizontal size={15} /></button>} chon={(tt) => doiGD([r.id], tt, [r])} /></span>}
       </div>
       <ThongTinThem r={r} />

@@ -74,7 +74,7 @@ export default function Interviews() {
                         <div className="gio"><b>{fmtGio(l.bat_dau)}</b><span>{l.thoi_luong} phút</span></div>
                         <Link to={'/quantri/ung-vien/' + h.id} className="ai">
                           <Avatar ten={h.ho_ten} path={h.anh} />
-                          <span className="gian"><b className="cat">{h.ho_ten}</b><span className="cat" style={{ display: 'block' }}>{h.vi_tri} · {h.tuoi} tuổi · {h.sdt}</span></span>
+                          <span className="gian"><b className="cat">{h.ho_ten}</b><span className="cat" style={{ display: 'block' }}>{h.vi_tri} · {h.tuoi != null && h.tuoi + ' tuổi · '}{h.sdt}</span></span>
                         </Link>
                         <span className="nho muted-2 hang cat" style={{ gap: 6, flex: '1 1 180px', minWidth: 0 }}>{l.hinh_thuc === 'online' ? <Video size={14} /> : l.hinh_thuc === 'dien_thoai' ? <Phone size={14} /> : <MapPin size={14} />}<span className="cat">{HINH_THUC[l.hinh_thuc]}{l.dia_diem ? ' · ' + l.dia_diem : ''}</span></span>
                         <span className="av-nhom" title={l.nguoi.map((n) => n.ho_ten).join(', ')}>{l.nguoi.slice(0, 3).map((n) => <Avatar key={n.id} ten={n.ho_ten} co="xs" />)}</span>

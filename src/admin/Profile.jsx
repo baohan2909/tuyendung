@@ -100,7 +100,7 @@ export function HoSoChiTiet({ id, nhung, nhip, onDoi, phai }) {
             : h.uu_tien && <Star size={22} fill="#F5A524" color="#F5A524" style={{ verticalAlign: 2 }} />}</h1>
           <div className="hang wrap" style={{ gap: 8, marginTop: 10 }}>
             <span className="the-tt">{h.vi_tri}</span>
-            <span className="the-tt">{[h.tuoi + ' tuổi', chieuCan(h)].filter(Boolean).join(' · ')}</span>
+            <span className="the-tt">{[h.tuoi != null && h.tuoi + ' tuổi', chieuCan(h)].filter(Boolean).join(' · ')}</span>
             <span className="the-tt cat" style={{ maxWidth: 260 }}>{h.cho_o}</span>
             <span className="the-tt" style={{ background: GD[h.trang_thai]?.cham || 'var(--pink)', color: '#fff', fontWeight: 700 }}>{GD[h.trang_thai]?.ten}</span>
             {d.trung_sdt.length > 0 && <span className="the-tt the-lan" title="Số lần ứng tuyển (cùng số điện thoại)">Ứng tuyển lần {1 + d.trung_sdt.filter((x) => new Date(x.nop_luc) < new Date(h.nop_luc)).length}/{d.trung_sdt.length + 1}</span>}

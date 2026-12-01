@@ -282,8 +282,8 @@ export default function Candidates({ cheDo }) {
             ? <button type="button" className={'nut-sao' + (r.uu_tien ? ' on' : '')} onClick={(e) => { e.stopPropagation(); doiSao(r) }} title={r.uu_tien ? 'Bỏ ưu tiên' : 'Đánh dấu ưu tiên'} aria-label="Ưu tiên"><Star size={14} fill={r.uu_tien ? 'currentColor' : 'none'} /></button>
             : r.uu_tien && <Star size={12} className="uu-tien-sao" fill="currentColor" />}</b>
           {r.so_lan > 1
-            ? <div className="dg-meta"><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /><span className="cat">{[tenNgan(r.vi_tri), r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span></div>
-            : <span className="cat">{[tenNgan(r.vi_tri), r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span>}
+            ? <div className="dg-meta"><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /><span className="cat">{[tenNgan(r.vi_tri), r.tuoi != null && r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span></div>
+            : <span className="cat">{[tenNgan(r.vi_tri), r.tuoi != null && r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span>}
           <span className="cat dg-kv">{r.khu_vuc_mong_muon || r.cho_o || '—'}</span>
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function Candidates({ cheDo }) {
           <div className="anh">
             {r.anh ? <AnhKho path={r.anh} alt={r.ho_ten} /> : <div className="hang" style={{ height: '100%', justifyContent: 'center' }}><Avatar ten={r.ho_ten} co="xl" /></div>}
             <div className="tren"><StageTag ma={r.trang_thai} />{r.diem_tb != null && <Diem v={r.diem_tb} />}<span onClick={(e) => e.stopPropagation()}><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /></span></div>
-            <div className="duoi"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={13} fill="#F5A524" color="#F5A524" />}</b><span>{[r.tuoi + ' tuổi', r.chieu_cao && r.chieu_cao + 'cm', r.khu_vuc_mong_muon || r.cho_o].filter(Boolean).join(' · ')}</span></div>
+            <div className="duoi"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={13} fill="#F5A524" color="#F5A524" />}</b><span>{[r.tuoi != null && r.tuoi + ' tuổi', r.chieu_cao && r.chieu_cao + 'cm', r.khu_vuc_mong_muon || r.cho_o].filter(Boolean).join(' · ')}</span></div>
           </div>
           <div className="chan">
             <span className="nho cat gian" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>{tenNgan(r.vi_tri)}</span>

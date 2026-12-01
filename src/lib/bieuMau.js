@@ -25,10 +25,10 @@ export const PHAN_MAC_DINH = [
 export const TRUONG_GOC = [
   { ma: 'ho_ten', nhan: 'Họ và tên', kieu: 'chu', phan: 'p1', bat_buoc: true, khoa: true, placeholder: 'Nguyễn Thị Lan', cot: 'ho_ten' },
   { ma: 'sdt', nhan: 'Điện thoại', kieu: 'sdt', phan: 'p1', bat_buoc: true, khoa: true, placeholder: '09xx xxx xxx', cot: 'sdt', nua: true },
-  { ma: 'ngay_sinh', nhan: 'Ngày sinh', kieu: 'ngay', phan: 'p1', bat_buoc: true, khoa: true, cot: 'ngay_sinh', nua: true },
-  { ma: 'gioi_tinh', nhan: 'Giới tính', kieu: 'chon', phan: 'p1', bat_buoc: true, khoa: true, lua_chon: ['Nữ', 'Nam'], cot: 'tl:Giới tính' },
+  { ma: 'ngay_sinh', nhan: 'Ngày sinh', kieu: 'ngay', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, cot: 'ngay_sinh', nua: true },
+  { ma: 'gioi_tinh', nhan: 'Giới tính', kieu: 'chon', phan: 'p1', bat_buoc: true, khoa: true, mo_duoc: true, lua_chon: ['Nữ', 'Nam'], cot: 'tl:Giới tính' },
   { ma: 'vi_tri_id', nhan: 'Bạn muốn làm', kieu: 'vi_tri', phan: 'p1', bat_buoc: true, khoa: true, cot: 'vi_tri_id' },
-  { ma: 'email', nhan: 'Email', kieu: 'email', phan: 'p2', bat_buoc: true, khoa: true, placeholder: 'ban@gmail.com', goi_y: 'Nón Sơn gửi kết quả tuyển dụng qua email này', cot: 'email' },
+  { ma: 'email', nhan: 'Email', kieu: 'email', phan: 'p2', bat_buoc: true, khoa: true, mo_duoc: true, placeholder: 'ban@gmail.com', goi_y: 'Nón Sơn gửi kết quả tuyển dụng qua email này', cot: 'email' },
   { ma: 'chieu_cao', nhan: 'Chiều cao (cm)', kieu: 'so', phan: 'p2', bat_buoc: true, placeholder: '160', min: 100, max: 230, cot: 'chieu_cao', nua: true },
   { ma: 'can_nang', nhan: 'Cân nặng (kg)', kieu: 'so', phan: 'p2', bat_buoc: true, placeholder: '50', min: 30, max: 200, cot: 'can_nang', nua: true },
   { ma: 'cho_o', nhan: 'Chỗ ở hiện tại', kieu: 'chu', phan: 'p2', bat_buoc: true, placeholder: 'Phường/xã, quận/huyện, tỉnh/thành', cot: 'cho_o' },
@@ -54,7 +54,8 @@ export function cauTruc(form = {}) {
   const truong = []
   const chuan = (t) => {
     const g = GOC[t.ma]
-    const x = g ? { ...g, ...t, kieu: g.kieu, cot: g.cot, khoa: g.khoa, goc: true } : { kieu: 'chu', ...t, cot: 'tl:' + (t.nhan || t.ma), tu_them: true }
+    const moKhoa = !!(g?.mo_duoc && t.mo_khoa)
+    const x = g ? { ...g, ...t, kieu: g.kieu, cot: g.cot, khoa: g.khoa && !moKhoa, mo_khoa: moKhoa, goc: true } : { kieu: 'chu', ...t, cot: 'tl:' + (t.nhan || t.ma), tu_them: true }
     if (g?.nguon_ds && !t.lua_chon) x.lua_chon = form[g.nguon_ds]?.length ? form[g.nguon_ds] : MD_DS[g.nguon_ds]
     if (x.khoa) { x.bat_buoc = true; if (!maPhan.has(x.phan)) x.phan = phan[0].ma }
     else if (x.phan !== BO_SUNG && x.phan !== AN && !maPhan.has(x.phan)) x.phan = phan[phan.length - 1].ma
@@ -71,6 +72,7 @@ export function goiLuu({ phan, truong }) {
     phan: phan.map(({ ma, ten, mo_ta }) => ({ ma, ten, mo_ta: mo_ta || '' })),
     truong: truong.map((t) => {
       const o = { ma: t.ma, phan: t.phan, bat_buoc: !!t.bat_buoc }
+      if (t.mo_khoa) o.mo_khoa = true
       if (t.tu_them) Object.assign(o, { nhan: t.nhan, kieu: t.kieu, lua_chon: t.lua_chon || [], goi_y: t.goi_y || '' })
       else {
         if (t.nhan !== GOC[t.ma]?.nhan) o.nhan = t.nhan

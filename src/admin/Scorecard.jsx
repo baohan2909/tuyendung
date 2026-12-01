@@ -143,7 +143,7 @@ export default function Scorecard() {
             <Avatar ten={h.ho_ten} path={anh[0]?.duong_dan_nho || anh[0]?.duong_dan} co="xl" phong />
             <div className="gian" style={{ minWidth: 0 }}>
               <b className="pv-ten">{h.vi_tri}</b>
-              <span className="nho muted-2">{[h.tuoi + ' tuổi', chieuCan(h), h.khu_vuc_mong_muon || h.cho_o].filter(Boolean).join(' · ')}</span>
+              <span className="nho muted-2">{[h.tuoi != null && h.tuoi + ' tuổi', chieuCan(h), h.khu_vuc_mong_muon || h.cho_o].filter(Boolean).join(' · ')}</span>
               <div className="hang wrap" style={{ gap: 6, marginTop: 10 }}>
                 <a className="btn den sm" href={'tel:' + h.sdt}><Phone size={14} />{fmtSdt(h.sdt)}</a>
                 <a className="btn trang sm" href={'https://zalo.me/' + h.sdt} target="_blank" rel="noreferrer"><MessageCircle size={14} />Zalo</a>

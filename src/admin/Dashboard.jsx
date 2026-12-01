@@ -127,7 +127,7 @@ export default function Dashboard() {
             : d.moi_nhat.map((r) => (
               <Link key={r.id} to={'/quantri/ung-vien/' + r.id} className="dong-hs">
                 <Avatar ten={r.ho_ten} path={r.anh} />
-                <span className="gian"><b className="cat">{r.ho_ten} {r.uu_tien && <Star size={13} className="uu-tien-sao" fill="currentColor" style={{ verticalAlign: -1 }} />}</b><span className="cat" style={{ display: 'block' }}>{r.vi_tri} · {r.tuoi} tuổi · {r.khu_vuc_mong_muon || r.cho_o}</span></span>
+                <span className="gian"><b className="cat">{r.ho_ten} {r.uu_tien && <Star size={13} className="uu-tien-sao" fill="currentColor" style={{ verticalAlign: -1 }} />}</b><span className="cat" style={{ display: 'block' }}>{r.vi_tri} · {r.tuoi != null && r.tuoi + ' tuổi · '}{r.khu_vuc_mong_muon || r.cho_o}</span></span>
                 {r.video_giay != null && <span className="vid"><Film size={15} />{fmtGiay(r.video_giay)}</span>}
                 <StageTag ma={r.trang_thai} />
                 <span className="khi">{tuongDoi(r.nop_luc)}</span>
