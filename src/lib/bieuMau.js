@@ -73,6 +73,7 @@ export function goiLuu({ phan, truong }) {
     truong: truong.map((t) => {
       const o = { ma: t.ma, phan: t.phan, bat_buoc: !!t.bat_buoc }
       if (t.mo_khoa) o.mo_khoa = true
+      if (t.tu_phan && (t.phan === BO_SUNG || t.phan === AN)) o.tu_phan = t.tu_phan
       if (t.tu_them) Object.assign(o, { nhan: t.nhan, kieu: t.kieu, lua_chon: t.lua_chon || [], goi_y: t.goi_y || '' })
       else {
         if (t.nhan !== GOC[t.ma]?.nhan) o.nhan = t.nhan
