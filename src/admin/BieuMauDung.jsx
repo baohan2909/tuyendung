@@ -99,13 +99,11 @@ export default function BieuMauDung({ ct, setCt }) {
                 <div key={t.ma} className={'bmd-dong' + (khoa ? ' khoa' : '')}>
                   <div className="gian bmd-nd">
                     <div className="bmd-nhan">
-                      {t.khoa && (laQT && t.mo_duoc
-                        ? <button type="button" className="bmd-khoa" title="Mở khóa (chỉ quản trị)" onClick={() => moKhoa(t)}><Lock size={12} /></button>
-                        : <span className="bmd-khoa tinh" title={t.mo_duoc ? 'Chỉ quản trị mở khóa được' : 'Trường hệ thống — dùng để tra cứu, liên hệ và phân loại hồ sơ'}><Lock size={12} /></span>)}
-                      {t.mo_khoa && (laQT
-                        ? <button type="button" className="bmd-khoa mo" title="Khóa lại" onClick={() => khoaLai(t)}><LockOpen size={12} /></button>
-                        : <span className="bmd-khoa mo tinh" title="Quản trị đã mở khóa"><LockOpen size={12} /></span>)}
+                      {t.khoa && <span className="bmd-khoa tinh" title={t.mo_duoc ? 'Chỉ quản trị mở khóa được' : 'Trường hệ thống — dùng để tra cứu, liên hệ và phân loại hồ sơ'}><Lock size={12} /></span>}
+                      {t.mo_khoa && <span className="bmd-khoa mo tinh" title="Quản trị đã mở khóa"><LockOpen size={12} /></span>}
                       {t.nhan || <i className="muted">(chưa đặt tên)</i>}
+                      {laQT && t.mo_duoc && t.khoa && <button type="button" className="bmd-mo" onClick={() => moKhoa(t)}><LockOpen size={13} strokeWidth={2.4} />Mở khóa</button>}
+                      {laQT && t.mo_khoa && <button type="button" className="bmd-mo lai" onClick={() => khoaLai(t)}><Lock size={13} strokeWidth={2.4} />Khóa lại</button>}
                     </div>
                     <div className="bmd-meta">
                       <span className="the">{tenKieu(t.kieu)}</span>
@@ -138,7 +136,7 @@ export default function BieuMauDung({ ct, setCt }) {
         })}
       </div>
       <p className="nho muted" style={{ marginTop: 12, lineHeight: 1.6 }}>
-        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa luôn nằm trên trang ứng tuyển và luôn bắt buộc. Họ tên, điện thoại, vị trí là trường hệ thống, không mở được. Ngày sinh, giới tính, email: {laQT ? <>bấm vào ổ khóa để mở (chỉ tài khoản quản trị)</> : <>chỉ tài khoản quản trị mở khóa được</>}. Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
+        <Lock size={11} style={{ verticalAlign: -1 }} /> Trường có khóa luôn nằm trên trang ứng tuyển và luôn bắt buộc. Họ tên, điện thoại, vị trí là trường hệ thống, không mở được. Ngày sinh, giới tính, email: {laQT ? <>bấm nút “Mở khóa” cạnh tên trường (chỉ tài khoản quản trị)</> : <>chỉ tài khoản quản trị mở khóa được</>}. Câu hỏi riêng theo từng vị trí (Cài đặt → Vị trí) hiện ở cuối phần cuối cùng. Thay đổi chỉ có hiệu lực sau khi bấm <b>Lưu biểu mẫu</b>.
       </p>
       <SuaCauHoi mo={!!sua} sua={sua} ct={ct} dong={() => setSua(null)} luu={luuSua} />
     </section>
