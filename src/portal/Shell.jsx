@@ -4,7 +4,8 @@ import { ArrowRight, Clock, MapPin, Search, Sparkles } from 'lucide-react'
 // Khung chung của cổng ứng viên: nền tối + quả cầu, tiêu đề lớn, tấm trắng chứa nội dung
 export function PortalShell({ hero, buoc, loiChao, children, sheetRef, phai, xong }) {
   const loc = useLocation()
-  const traCuu = loc.pathname.startsWith('/tra-cuu')
+  const boSung = loc.pathname.startsWith('/bo-sung')
+  const traCuu = loc.pathname.startsWith('/tra-cuu') || boSung
   return (
     <div className="portal">
       <div className="portal-nen" aria-hidden="true">
@@ -17,11 +18,11 @@ export function PortalShell({ hero, buoc, loiChao, children, sheetRef, phai, xon
           <header className="portal-dau">
             <Link to="/" className="portal-ten" aria-label="Trang ứng tuyển">NÓN SƠN</Link>
             {phai || (traCuu
-              ? <Link to="/" className="link">Ứng tuyển</Link>
+              ? (boSung ? <Link to="/tra-cuu" className="link">Tra cứu</Link> : <Link to="/" className="link">Ứng tuyển</Link>)
               : buoc != null ? <span className="buoc">Bước {buoc + 1} / 4</span> : <Link to="/tra-cuu" className="link nut-tra-cuu"><Search size={15} strokeWidth={2.6} />Tra cứu kết quả</Link>)}
           </header>
           <section className="hero">
-            <p className="eyebrow sang">{xong ? 'Hoàn tất' : traCuu ? 'Tra cứu hồ sơ' : 'Đang tuyển dụng'}</p>
+            <p className="eyebrow sang">{xong ? 'Hoàn tất' : boSung ? 'Chúc mừng bạn trúng tuyển' : traCuu ? 'Tra cứu hồ sơ' : 'Đang tuyển dụng'}</p>
             {hero && (
               <h1 className="hero-chu" aria-label={hero.filter(Boolean).join(' ')}>
                 <span className="d1">{hero[0]}</span>

@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, CalendarPlus, Check, ChevronLeft,
 import { docBang, dsTep, rpc, xoaTep } from '../lib/api'
 import { tinDat, tinKhongDat } from '../lib/thongBao'
 import { useAsync, usePhim, useSignedUrl } from '../lib/hooks'
-import { fmtDiem, fmtGio, fmtMB, fmtNgay, fmtNgayGio, fmtSdt, thu, tuongDoi } from '../lib/format'
+import { fmtDiem, fmtGio, fmtMB, fmtNgay, fmtNgayGio, fmtSdt, thu, tuongDoi, chieuCan } from '../lib/format'
 import { GD, HINH_THUC, KET_LUAN } from '../lib/stages'
 import { AnhKho, Avatar, Bao, Btn, Chips, Diem, Empty, Field, IconBtn, KetLuanTag, LichTag, Lightbox, Menu, Modal, Ring, Skeleton, StageTag, Switch, useToast, useXacNhan } from '../components/ui'
 import { useStaff } from './context'
@@ -14,6 +14,7 @@ import TruyVet from './TruyVet'
 import { TheTuyenDung } from './DieuChinh'
 import { ThuUngVien } from './Email'
 import { LichSuUngTuyen } from './LichSuUngTuyen'
+import TheBoSung from './TheBoSung'
 
 const IC_HD = { email: Mail, email_phan_hoi: MessageSquare, nop: FileText, trang_thai: Filter, ghi_chu: StickyNote, hen_pv: CalendarPlus, lich: CalendarCheck, danh_gia: ClipboardCheck, phan_cong: UserCheck, sua: Pencil, ung_vien: MessageCircle }
 
@@ -99,7 +100,7 @@ export function HoSoChiTiet({ id, nhung, nhip, onDoi, phai }) {
             : h.uu_tien && <Star size={22} fill="#F5A524" color="#F5A524" style={{ verticalAlign: 2 }} />}</h1>
           <div className="hang wrap" style={{ gap: 8, marginTop: 10 }}>
             <span className="the-tt">{h.vi_tri}</span>
-            <span className="the-tt">{h.tuoi} tuổi · {h.chieu_cao} cm · {h.can_nang} kg</span>
+            <span className="the-tt">{[h.tuoi + ' tuổi', chieuCan(h)].filter(Boolean).join(' · ')}</span>
             <span className="the-tt cat" style={{ maxWidth: 260 }}>{h.cho_o}</span>
             <span className="the-tt" style={{ background: GD[h.trang_thai]?.cham || 'var(--pink)', color: '#fff', fontWeight: 700 }}>{GD[h.trang_thai]?.ten}</span>
             {d.trung_sdt.length > 0 && <span className="the-tt the-lan" title="Số lần ứng tuyển (cùng số điện thoại)">Ứng tuyển lần {1 + d.trung_sdt.filter((x) => new Date(x.nop_luc) < new Date(h.nop_luc)).length}/{d.trung_sdt.length + 1}</span>}
@@ -143,6 +144,7 @@ export function HoSoChiTiet({ id, nhung, nhip, onDoi, phai }) {
           <TheTuyenDung h={h} coSua={q.sua} onDoi={() => { reload(true); s.taiDem(); onDoi?.() }}>
             {['dat', 'nhan_viec', 'khong_dat'].includes(h.trang_thai) && <NhanViec h={h} />}
           </TheTuyenDung>
+          <TheBoSung h={h} coSua={q.sua} onDoi={() => reload(true)} />
           <LichSuUngTuyen id={h.id} nhip={h.trang_thai} />
           <TruyVet id={h.id} nhip={d.hoat_dong.length} />
           {d.lich.length > 0 && <section className="card">
@@ -265,7 +267,7 @@ export function BangThongTin({ h, gon }) {
       <dt>Điện thoại</dt><dd><a href={'tel:' + h.sdt}>{fmtSdt(h.sdt)}</a></dd>
       {!gon && <><dt>Email</dt><dd>{h.email || '—'}</dd></>}
       <dt>Ngày sinh</dt><dd>{h.ngay_sinh ? fmtNgay(h.ngay_sinh + 'T12:00:00+07:00') + ' (' + h.tuoi + ' tuổi)' : '—'}</dd>
-      <dt>Chiều cao · cân nặng</dt><dd>{h.chieu_cao} cm · {h.can_nang} kg</dd>
+      <dt>Chiều cao · cân nặng</dt><dd>{chieuCan(h) || '—'}</dd>
       <dt>Chỗ ở hiện tại</dt><dd>{h.cho_o || '—'}</dd>
       <dt>Khu vực mong muốn</dt><dd>{h.khu_vuc_mong_muon || '—'}</dd>
       <dt>Trình độ học vấn</dt><dd>{h.hoc_van || '—'}</dd>
@@ -341,7 +343,7 @@ function NhanViec({ h }) {
 function SuaUngVien({ h, dong, xong }) {
   const s = useStaff()
   const bao = useToast()
-  const [f, setF] = useState({ ho_ten: h.ho_ten, sdt: h.sdt, email: h.email || '', ngay_sinh: h.ngay_sinh, vi_tri_id: h.vi_tri_id, chieu_cao: h.chieu_cao, can_nang: h.can_nang, cho_o: h.cho_o || '', khu_vuc_mong_muon: h.khu_vuc_mong_muon || '', hoc_van: h.hoc_van || '', dinh_huong: h.dinh_huong || '', thu_nhap_mong_muon: h.thu_nhap_mong_muon || '', kinh_nghiem: h.kinh_nghiem || '', an_tuong: h.an_tuong || '', sdt_gioi_thieu: h.sdt_gioi_thieu || '' })
+  const [f, setF] = useState({ ho_ten: h.ho_ten, sdt: h.sdt, email: h.email || '', ngay_sinh: h.ngay_sinh, vi_tri_id: h.vi_tri_id, chieu_cao: h.chieu_cao ?? '', can_nang: h.can_nang ?? '', cho_o: h.cho_o || '', khu_vuc_mong_muon: h.khu_vuc_mong_muon || '', hoc_van: h.hoc_van || '', dinh_huong: h.dinh_huong || '', thu_nhap_mong_muon: h.thu_nhap_mong_muon || '', kinh_nghiem: h.kinh_nghiem || '', an_tuong: h.an_tuong || '', sdt_gioi_thieu: h.sdt_gioi_thieu || '' })
   const [dang, setDang] = useState(false)
   const [loi, setLoi] = useState(null)
   const d = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))

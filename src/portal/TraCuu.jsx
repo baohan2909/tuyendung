@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Calendar, Check, CheckCircle2, ClipboardList, Clock, FileText, Heart, MapPin, MessageCircle, Phone, Search, Shirt, Trophy, UserCheck, Video } from 'lucide-react'
+import { ArrowRight, Calendar, Check, CheckCircle2, ClipboardCheck, ClipboardList, Clock, FileText, Heart, MapPin, MessageCircle, Phone, Search, Shirt, Trophy, UserCheck, Video } from 'lucide-react'
 import { rpc } from '../lib/api'
 import { CONG_KHAI, HINH_THUC } from '../lib/stages'
 import { DONG_VIEN, dsTacPhong } from '../lib/thongBao'
@@ -138,6 +138,16 @@ export default function TraCuu() {
         </div>
       )}
       {kq.trang_thai === 'trung_tuyen' && kq.ho_so_chuan_bi?.nhom?.length > 0 && <HoSoChuanBi d={kq.ho_so_chuan_bi} />}
+      {kq.bo_sung && (
+        <Link to={'/bo-sung?ma=' + kq.ma} state={{ sdt: kq.k || '' }} className={'the-bo-sung' + (kq.bo_sung.luc ? ' xong' : '')}>
+          <span className="tbs-ic">{kq.bo_sung.luc ? <Check size={18} strokeWidth={3} /> : <ClipboardCheck size={19} />}</span>
+          <span className="gian">
+            <b>{kq.bo_sung.luc ? 'Đã bổ sung thông tin nhận việc' : 'Bổ sung thông tin nhận việc'}</b>
+            <small>{kq.bo_sung.luc ? 'Cập nhật ' + fmtNgayGio(kq.bo_sung.luc) + ' · bấm để xem hoặc sửa' : kq.bo_sung.so_muc + ' mục cần điền trước ngày nhận việc'}</small>
+          </span>
+          <ArrowRight size={18} />
+        </Link>
+      )}
       {kq.trang_thai === 'chua_phu_hop' && (
         <div className="the-dong-vien">
           <span className="tdv-icon"><Heart size={18} /></span>

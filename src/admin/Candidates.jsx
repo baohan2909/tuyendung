@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Download, Film, Play, Mic, Store, Image as ImageIc, Layers, LayoutList, Search, Star, UserCheck, X, Check, ArrowRight, Maximize2, Trash2, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { dsTep, rpc, xoaTep } from '../lib/api'
 import { useAsync, useDebounced, useLS, useMedia, usePhim } from '../lib/hooks'
-import { congNgay, fmtGiay, fmtNgayGio, fmtSdt, fmtThoiDiem, ngayVN } from '../lib/format'
+import { congNgay, fmtGiay, fmtNgayGio, fmtSdt, fmtThoiDiem, ngayVN, chieuCan } from '../lib/format'
 import { GIAI_DOAN, GD, GD_MO } from '../lib/stages'
 import { xuatExcel } from '../lib/excel'
 import { AnhKho, AnhNho, Avatar, Btn, Diem, Empty, Field, IconBtn, Menu, Segment, Skeleton, StageTag, useToast, useXacNhan, Bao } from '../components/ui'
@@ -282,8 +282,8 @@ export default function Candidates({ cheDo }) {
             ? <button type="button" className={'nut-sao' + (r.uu_tien ? ' on' : '')} onClick={(e) => { e.stopPropagation(); doiSao(r) }} title={r.uu_tien ? 'Bỏ ưu tiên' : 'Đánh dấu ưu tiên'} aria-label="Ưu tiên"><Star size={14} fill={r.uu_tien ? 'currentColor' : 'none'} /></button>
             : r.uu_tien && <Star size={12} className="uu-tien-sao" fill="currentColor" />}</b>
           {r.so_lan > 1
-            ? <div className="dg-meta"><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /><span className="cat">{tenNgan(r.vi_tri)} · {r.tuoi} tuổi · {r.chieu_cao}cm/{r.can_nang}kg</span></div>
-            : <span className="cat">{tenNgan(r.vi_tri)} · {r.tuoi} tuổi · {r.chieu_cao}cm/{r.can_nang}kg</span>}
+            ? <div className="dg-meta"><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /><span className="cat">{[tenNgan(r.vi_tri), r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span></div>
+            : <span className="cat">{[tenNgan(r.vi_tri), r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</span>}
           <span className="cat dg-kv">{r.khu_vuc_mong_muon || r.cho_o || '—'}</span>
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function Candidates({ cheDo }) {
           <div className="anh">
             {r.anh ? <AnhKho path={r.anh} alt={r.ho_ten} /> : <div className="hang" style={{ height: '100%', justifyContent: 'center' }}><Avatar ten={r.ho_ten} co="xl" /></div>}
             <div className="tren"><StageTag ma={r.trang_thai} />{r.diem_tb != null && <Diem v={r.diem_tb} />}<span onClick={(e) => e.stopPropagation()}><TagLan r={r} onMo={(x) => mo({ id: x.id, trang_thai: x.tt })} /></span></div>
-            <div className="duoi"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={13} fill="#F5A524" color="#F5A524" />}</b><span>{r.tuoi} tuổi · {r.chieu_cao}cm · {r.khu_vuc_mong_muon || r.cho_o}</span></div>
+            <div className="duoi"><b className="cat" style={{ display: 'block' }}>{r.ho_ten} {r.uu_tien && <Star size={13} fill="#F5A524" color="#F5A524" />}</b><span>{[r.tuoi + ' tuổi', r.chieu_cao && r.chieu_cao + 'cm', r.khu_vuc_mong_muon || r.cho_o].filter(Boolean).join(' · ')}</span></div>
           </div>
           <div className="chan">
             <span className="nho cat gian" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>{tenNgan(r.vi_tri)}</span>

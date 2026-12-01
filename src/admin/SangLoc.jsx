@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AlertTriangle, ExternalLink, Film, Mic, Phone, SkipForward, Sparkles, ThumbsDown } from 'lucide-react'
 import { rpc } from '../lib/api'
 import { useAsync, usePhim } from '../lib/hooks'
-import { fmtNgayGio, fmtSdt, tuongDoi } from '../lib/format'
+import { fmtNgayGio, fmtSdt, tuongDoi, chieuCan } from '../lib/format'
 import { AnhKho, Avatar, Btn, Chips, Empty, Lightbox, Skeleton, useToast } from '../components/ui'
 import { useStaff } from './context'
 import { TrinhPhat } from './Profile'
@@ -97,7 +97,7 @@ export default function SangLoc() {
             <section className="card nho-cot" style={{ position: 'sticky', top: 16 }}>
               <div className="hang" style={{ gap: 14 }}>
                 <Avatar ten={r.ho_ten} path={r.anh} co="lg" />
-                <div className="gian"><h2 style={{ fontSize: 21 }}>{r.ho_ten}</h2><p className="nho muted-2">{r.vi_tri} · {r.tuoi} tuổi · {r.chieu_cao}cm/{r.can_nang}kg</p></div>
+                <div className="gian"><h2 style={{ fontSize: 21 }}>{r.ho_ten}</h2><p className="nho muted-2">{[r.vi_tri, r.tuoi + ' tuổi', chieuCan(r, 1)].filter(Boolean).join(' · ')}</p></div>
               </div>
               <dl className="cap-tl" style={{ gridTemplateColumns: '1fr', marginTop: 14 }}>
                 <dt>Chỗ ở · khu vực muốn làm</dt><dd>{r.cho_o}{r.khu_vuc_mong_muon ? ' · ' + r.khu_vuc_mong_muon : ''}</dd>

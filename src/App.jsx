@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { Spinner, ToastProvider, XacNhanProvider } from './components/ui'
 import Apply from './portal/Apply'
 import TraCuu from './portal/TraCuu'
+import BoSung from './portal/BoSung'
 import './styles/portal.css'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -37,6 +38,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Apply />} />
             <Route path="/tra-cuu" element={<TraCuu />} />
+            <Route path="/bo-sung" element={<BoSung />} />
             <Route path="/quantri/*" element={<Suspense fallback={<TaiTrang />}><AdminApp /></Suspense>} />
             <Route path="/quan-tri/*" element={<Navigate to="/quantri" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

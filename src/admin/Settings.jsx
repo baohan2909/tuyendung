@@ -12,6 +12,8 @@ import { VAI_TRO } from '../lib/stages'
 import { chuCai, fmtNgayGio, fmtSdt, tuongDoi } from '../lib/format'
 import { Avatar, Bao, Btn, Chips, Field, IconBtn, Modal, Segment, Spinner, Switch, useToast } from '../components/ui'
 import { useStaff } from './context'
+import BieuMauDung from './BieuMauDung'
+import { cauTruc, goiLuu } from '../lib/bieuMau'
 
 const taoMatKhau = () => {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
@@ -338,6 +340,7 @@ function BieuMau() {
   const [hv, setHv] = useState((f.hoc_van || []).join('\n'))
   const [ng, setNg] = useState((f.nguon_lua_chon || []).join('\n'))
   const [dh, setDh] = useState((f.dinh_huong || []).join('\n'))
+  const [ct, setCt] = useState(() => cauTruc(f))
   const so = (k, min, max) => (e) => setF((x) => ({ ...x, [k]: Math.min(max, Math.max(min, Number(e.target.value.replace(/\D/g, '')) || min)) }))
   return (
     <div className="hai-cot">
@@ -362,7 +365,8 @@ function BieuMau() {
           <Field kieu="gon" nhan="Ổn định / linh hoạt (mỗi dòng 1 mục)"><textarea rows={2} value={dh} onChange={(e) => setDh(e.target.value)} /></Field>
         </div>
       </section>
-      <div style={{ flexBasis: '100%' }}><Btn kieu="den" orb="trai" icon={Save} loading={dang} onClick={() => luu({ ...f, min_anh: Math.min(f.min_anh ?? 2, f.max_anh ?? 5), hoc_van: dsDong(hv), nguon_lua_chon: dsDong(ng), dinh_huong: dsDong(dh) })}>Lưu biểu mẫu</Btn></div>
+      <BieuMauDung ct={ct} setCt={setCt} />
+      <div className="bmd-luu"><Btn kieu="den" orb="trai" icon={Save} loading={dang} onClick={() => luu({ ...f, min_anh: Math.min(f.min_anh ?? 2, f.max_anh ?? 5), hoc_van: dsDong(hv), nguon_lua_chon: dsDong(ng), dinh_huong: dsDong(dh), cau_truc: goiLuu(ct) })}>Lưu biểu mẫu</Btn></div>
     </div>
   )
 }

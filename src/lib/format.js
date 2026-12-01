@@ -119,3 +119,7 @@ export function fmtThoiDiem(x) {
   const s = ngayVN(x)
   return fmtGio(x) + ' · ' + s.slice(8, 10) + '/' + s.slice(5, 7) + (s.slice(0, 4) !== ngayVN().slice(0, 4) ? '/' + s.slice(2, 4) : '')
 }
+// Chiều cao/cân nặng có thể trống (khi chuyển sang bổ sung sau trúng tuyển)
+export const chieuCan = (h, gon) => (gon
+  ? (h.chieu_cao || h.can_nang ? (h.chieu_cao ? h.chieu_cao + 'cm' : '?') + '/' + (h.can_nang ? h.can_nang + 'kg' : '?') : '')
+  : [h.chieu_cao && h.chieu_cao + ' cm', h.can_nang && h.can_nang + ' kg'].filter(Boolean).join(' · '))
