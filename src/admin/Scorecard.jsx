@@ -8,6 +8,7 @@ import { congNgay, fmtDiem, fmtGio, fmtNgay, fmtSdt, ngayVN, tuongDoi, chieuCan 
 import { GD, KET_LUAN } from '../lib/stages'
 import { Avatar, Bao, Btn, Chips, Diem, Empty, Field, IconBtn, KetLuanTag, Lightbox, Ring, Skeleton, StageTag, useToast } from '../components/ui'
 import { useStaff } from './context'
+import { ChonChucVu, chucVuMacDinh } from './ChucVu'
 import { BangThongTin, KhuAnhVideo } from './Profile'
 import { ChonCuaHang, NhanViecModal } from './stageActions'
 import { LyDoTuChoi } from './LyDo'
@@ -40,7 +41,7 @@ export default function Scorecard() {
   const [nhanXet, setNhanXet] = useState('')
   const [lyDo, setLyDo] = useState(null)
   const [ketLuan, setKetLuan] = useState(null)
-  const [nv, setNv] = useState({ cua_hang_ma: '', ngay_nhan_viec: congNgay(ngayVN(), 1), gio_nhan_viec: '08:00', gio_ket_thuc: '16:00', gioi_tinh: '', ghi_chu_nhan_viec: '' })
+  const [nv, setNv] = useState({ vi_tri_duyet_id: '', cua_hang_ma: '', ngay_nhan_viec: congNgay(ngayVN(), 1), gio_nhan_viec: '08:00', gio_ket_thuc: '16:00', gioi_tinh: '', ghi_chu_nhan_viec: '' })
   const [trangThaiLuu, setTrangThaiLuu] = useState(null)
   const [daGui, setDaGui] = useState(false)
   const [dangGui, setDangGui] = useState(false)
@@ -66,8 +67,8 @@ export default function Scorecard() {
     if (p) { setDiem(Object.fromEntries(Object.entries(p.diem || {}).map(([k, v]) => [k, Number(v)]))); setNhanXet(p.nhan_xet || ''); setKetLuan(p.ket_luan); setDaGui(!!p.da_gui) }
     const h = d.ho_so
     if (['dat', 'khong_dat', 'can_nhac', 'chua_lien_lac'].includes(h.trang_thai) && !p?.ket_luan) setKetLuan(h.trang_thai)
-    setNv((x) => ({ ...x, gioi_tinh: gioiTinhHS(h) }))
-    if (h.cua_hang_du_kien || h.ngay_nhan_viec) setNv({ cua_hang_ma: h.cua_hang_du_kien || '', ngay_nhan_viec: h.ngay_nhan_viec || congNgay(ngayVN(), 1), gio_nhan_viec: h.gio_nhan_viec ? String(h.gio_nhan_viec).slice(0, 5) : '08:00', gio_ket_thuc: h.gio_ket_thuc ? String(h.gio_ket_thuc).slice(0, 5) : '16:00', gioi_tinh: gioiTinhHS(h), ghi_chu_nhan_viec: h.ghi_chu_nhan_viec || '' })
+    setNv((x) => ({ ...x, gioi_tinh: gioiTinhHS(h), vi_tri_duyet_id: chucVuMacDinh(s.dm.viTri, h) }))
+    if (h.cua_hang_du_kien || h.ngay_nhan_viec) setNv({ vi_tri_duyet_id: chucVuMacDinh(s.dm.viTri, h), cua_hang_ma: h.cua_hang_du_kien || '', ngay_nhan_viec: h.ngay_nhan_viec || congNgay(ngayVN(), 1), gio_nhan_viec: h.gio_nhan_viec ? String(h.gio_nhan_viec).slice(0, 5) : '08:00', gio_ket_thuc: h.gio_ket_thuc ? String(h.gio_ket_thuc).slice(0, 5) : '16:00', gioi_tinh: gioiTinhHS(h), ghi_chu_nhan_viec: h.ghi_chu_nhan_viec || '' })
     setLyDo(h.ly_do_loai || '')
     daNap.current = true
   }, [d])
@@ -92,6 +93,7 @@ export default function Scorecard() {
     if (!ketLuan) return setLoi('Chọn kết quả phỏng vấn.')
     const duTieuChi = du === tieuChi.length && tieuChi.length > 0
     if (ketLuan === 'dat' && !duTieuChi) return setLoi('Còn ' + (tieuChi.length - du) + ' tiêu chí chưa chấm.')
+    if (ketLuan === 'dat' && !nv.vi_tri_duyet_id) return setLoi('Duyệt chức vụ: chọn Nhân viên bán hàng hoặc Cộng tác viên.')
     if (ketLuan === 'dat' && !nv.cua_hang_ma) return setLoi('Chọn cửa hàng nhận việc cho ứng viên đạt.')
     if (ketLuan === 'dat' && !nv.ngay_nhan_viec) return setLoi('Chọn ngày hội nhập.')
     if (ketLuan === 'dat' && !nv.gio_nhan_viec) return setLoi('Chọn giờ bắt đầu ca làm việc.')
@@ -215,6 +217,7 @@ export default function Scorecard() {
             {ketLuan === 'dat' && (
               <div className="pv-nhan-viec">
                 <b className="pnv-tieu"><Store size={16} />Thông tin nhận việc</b>
+                <ChonChucVu viTri={s.dm.viTri} giaTri={nv.vi_tri_duyet_id} onChon={(v) => setNv((x) => ({ ...x, vi_tri_duyet_id: v }))} viTriUngTuyen={h.vi_tri_id} />
                 <ChonCuaHang giaTri={nv.cua_hang_ma} onChon={datNv('cua_hang_ma')} goiY={[h.khu_vuc_mong_muon, String(h.cho_o || '').split(',')[0]]} />
                 <div className="luoi-2">
                   <Field kieu="gon" nhan="Ngày hội nhập" type="date" value={nv.ngay_nhan_viec} onChange={datNv('ngay_nhan_viec')} />

@@ -366,6 +366,7 @@ const COT = [
   { k: 'ngayPV', t: 'Phỏng vấn', lay: (r) => r.pvt || r.pvd || '' },
   { k: 'nhom', t: 'Trạng thái', lay: (r) => THU_TU.indexOf(r.nhom) },
   { k: 'ngayNV', t: 'Nhận việc' },
+  { k: 'gio', t: 'Giờ nhận việc', lay: (r) => r.gio || '' },
   { k: 'diem', t: 'Điểm', lay: (r) => (r.diem == null ? -1 : Number(r.diem)) }
 ]
 
@@ -502,12 +503,12 @@ export default function Reports() {
           { a: 'Tỉ lệ đạt (đạt / đã có kết quả)', b: phanTram((dem.duyet || 0) + (dem.nhan || 0), coKQ) + '%' }] },
         { ten: 'Theo khu vực', cot: [{ k: 'kv', ten: 'Khu vực', w: 28 }, { k: 'n', ten: 'Ứng viên' }, ...THU_TU.map((k) => ({ k, ten: NHOM[k].ten, w: 14 }))],
           dong: theoKV.map((x) => ({ kv: x.kv, n: x.n, ...Object.fromEntries(THU_TU.map((k) => [k, x.dem[k] || 0])) })) },
-        { ten: 'Danh sách', cot: [{ k: 'ma', ten: 'Mã hồ sơ', w: 16 }, { k: 'ten', ten: 'Họ tên', w: 24 }, { k: 'sdt', ten: 'Điện thoại', w: 13 }, { k: 'vtTen', ten: 'Vị trí', w: 20 },
+        { ten: 'Danh sách', cot: [{ k: 'ma', ten: 'Mã hồ sơ', w: 16 }, { k: 'ten', ten: 'Họ tên', w: 24 }, { k: 'sdt', ten: 'Điện thoại', w: 13 }, { k: 'vtTen', ten: 'Vị trí ứng tuyển', w: 20 }, { k: 'vtdTen', ten: 'Chức vụ duyệt', w: 20 },
           { k: 'kv', ten: 'Khu vực', w: 22 }, { k: 'chTen', ten: 'Cửa hàng', w: 24 }, { k: 'nopVN', ten: 'Ngày nộp', w: 12 }, { k: 'pvdVN', ten: 'Lịch PV dự kiến', w: 17 }, { k: 'pvtVN', ten: 'Ngày PV thực tế', w: 17 }, { k: 'dl', ten: 'Số lần đổi lịch' }, { k: 'ttTen', ten: 'Trạng thái', w: 22 },
-          { k: 'ttCT', ten: 'Giai đoạn chi tiết', w: 18 }, { k: 'dkVN', ten: 'Nhận việc dự kiến', w: 14 }, { k: 'tnVN', ten: 'Nhận việc thực tế', w: 14 }, { k: 'diem', ten: 'Điểm PV' }, { k: 'lanTxt', ten: 'Lần ứng tuyển' }, { k: 'ptTen', ten: 'Phụ trách', w: 20 }, { k: 'ld', ten: 'Lý do không đạt (nội bộ)', w: 30 }, { k: 'nbdVN', ten: 'Ngày bắt đầu làm', w: 14 }, { k: 'nnVN', ten: 'Ngày nghỉ việc', w: 14 }, { k: 'snl', ten: 'Số ngày đã làm' }, { k: 'ldn', ten: 'Lý do nghỉ / không đến', w: 30 }],
-          dong: dsXem.map((r) => ({ ...r, vtTen: tenVT(r.vt), nopVN: dmy(r.nop), ttTen: r.quaHan ? 'Quá hẹn chưa xác nhận' : NHOM[r.nhom].ten, ttCT: GD[r.tt]?.ten, dkVN: dmy(r.dk), tnVN: dmy(r.tn), pvdVN: r.pvd ? dmy(r.pvdN) + ' ' + fmtGio(r.pvd) : '', pvtVN: r.pvt ? dmy(r.pvtN) + ' ' + fmtGio(r.pvt) : '', ptTen: r.pt ? s.tenNS(r.pt) : '', nbdVN: dmy(r.nbd), nnVN: dmy(r.nn), lanTxt: r.sl > 1 ? r.lan + '/' + r.sl : 1 })) },
-        { ten: 'Lịch nhận việc', cot: [{ k: 'ngay', ten: 'Ngày', w: 12 }, { k: 'ten', ten: 'Họ tên', w: 24 }, { k: 'sdt', ten: 'Điện thoại', w: 13 }, { k: 'chTen', ten: 'Cửa hàng', w: 24 }, { k: 'kv', ten: 'Khu vực', w: 22 }, { k: 'gio', ten: 'Giờ' }, { k: 'ttTen', ten: 'Trạng thái', w: 22 }],
-          dong: lichDs.filter((r) => r.ngayNV?.startsWith(thang)).sort((a, b) => a.ngayNV.localeCompare(b.ngayNV)).map((r) => ({ ...r, ngay: dmy(r.ngayNV), ttTen: r.quaHan ? 'Quá hẹn chưa xác nhận' : NHOM[r.nhom].ten })) }
+          { k: 'ttCT', ten: 'Giai đoạn chi tiết', w: 18 }, { k: 'dkVN', ten: 'Nhận việc dự kiến', w: 14 }, { k: 'tnVN', ten: 'Nhận việc thực tế', w: 14 }, { k: 'caTxt', ten: 'Giờ nhận việc', w: 13 }, { k: 'diem', ten: 'Điểm PV' }, { k: 'lanTxt', ten: 'Lần ứng tuyển' }, { k: 'ptTen', ten: 'Phụ trách', w: 20 }, { k: 'ld', ten: 'Lý do không đạt (nội bộ)', w: 30 }, { k: 'nbdVN', ten: 'Ngày bắt đầu làm', w: 14 }, { k: 'nnVN', ten: 'Ngày nghỉ việc', w: 14 }, { k: 'snl', ten: 'Số ngày đã làm' }, { k: 'ldn', ten: 'Lý do nghỉ / không đến', w: 30 }],
+          dong: dsXem.map((r) => ({ ...r, vtTen: tenVT(r.vt), vtdTen: r.vtd ? tenVT(r.vtd) : '', caTxt: r.gio ? r.gio + (r.gkt ? '–' + r.gkt : '') : '', nopVN: dmy(r.nop), ttTen: r.quaHan ? 'Quá hẹn chưa xác nhận' : NHOM[r.nhom].ten, ttCT: GD[r.tt]?.ten, dkVN: dmy(r.dk), tnVN: dmy(r.tn), pvdVN: r.pvd ? dmy(r.pvdN) + ' ' + fmtGio(r.pvd) : '', pvtVN: r.pvt ? dmy(r.pvtN) + ' ' + fmtGio(r.pvt) : '', ptTen: r.pt ? s.tenNS(r.pt) : '', nbdVN: dmy(r.nbd), nnVN: dmy(r.nn), lanTxt: r.sl > 1 ? r.lan + '/' + r.sl : 1 })) },
+        { ten: 'Lịch nhận việc', cot: [{ k: 'ngay', ten: 'Ngày', w: 12 }, { k: 'ten', ten: 'Họ tên', w: 24 }, { k: 'sdt', ten: 'Điện thoại', w: 13 }, { k: 'chTen', ten: 'Cửa hàng', w: 24 }, { k: 'kv', ten: 'Khu vực', w: 22 }, { k: 'caTxt', ten: 'Giờ nhận việc', w: 13 }, { k: 'vtdTen', ten: 'Chức vụ', w: 20 }, { k: 'ttTen', ten: 'Trạng thái', w: 22 }],
+          dong: lichDs.filter((r) => r.ngayNV?.startsWith(thang)).sort((a, b) => a.ngayNV.localeCompare(b.ngayNV)).map((r) => ({ ...r, ngay: dmy(r.ngayNV), caTxt: r.gio ? r.gio + (r.gkt ? '–' + r.gkt : '') : '', vtdTen: tenVT(r.vtd || r.vt), ttTen: r.quaHan ? 'Quá hẹn chưa xác nhận' : NHOM[r.nhom].ten })) }
       ])
     } catch (e) { bao(e.message, 'loi') }
   }
@@ -750,13 +751,14 @@ export default function Reports() {
                 <tr key={r.id} onClick={() => setMoHS(r.id)}>
                   <td className="c-stt so">{i + 1}</td>
                   <td className="c-ten"><span className="bc-ten-o"><span onClick={(e) => e.stopPropagation()}><Avatar ten={r.ten} path={r.anh} co="sm" phong /></span><span className="bc-ten-chu"><b className="cat">{r.ten}</b><small>{fmtSdt(r.sdt)}{r.sl > 1 && <em className="bc-lan" title={'Ứng tuyển lần ' + r.lan + '/' + r.sl}>Lần {r.lan}</em>}</small></span></span></td>
-                  <td className="c-vt cat">{tenVT(r.vt)}</td>
+                  <td className="c-vt cat">{tenVT(r.vtd || r.vt)}{r.vtd ? <small className="bc-vtd">{Number(r.vtd) !== Number(r.vt) ? 'Duyệt đổi · ứng tuyển ' + tenVT(r.vt) : 'Đã duyệt chức vụ'}</small> : null}</td>
                   <td className="c-kv cat">{r.kv === KV_CHUA_RO ? <span className="muted">—</span> : tenKV(r.kv)}</td>
                   <td className="c-chTen cat">{r.chTen || <span className="muted">—</span>}</td>
                   <td className="c-nop so">{dmy(r.nop)}</td>
                   <td className="c-ngayPV so">{r.ngayPV ? <>{dmy(r.ngayPV)}<small>{r.pvt ? 'thực tế' : 'dự kiến'}{r.dl > 0 ? ' · dời ' + r.dl : ''}</small></> : <span className="muted">—</span>}</td>
                   <td className="c-nhom"><TagNhom n={r.nhom} quaHan={r.quaHan} />{r.nhom === 'cho' && r.tt !== 'moi' && <small className="bc-gd">{GD[r.tt]?.ngan || GD[r.tt]?.ten}</small>}{r.nhom === 'nghi' && r.snl != null && <small className="bc-gd">làm {r.snl} ngày{r.snl <= NGHI_SOM ? ' · nghỉ sớm' : ''}</small>}</td>
                   <td className="c-ngayNV so">{r.ngayNV ? <>{dmy(r.ngayNV)}<small>{r.tn ? 'thực tế' : 'dự kiến'}</small></> : <span className="muted">—</span>}</td>
+                  <td className="c-gio so">{r.gio ? <><b>{r.gio}</b>{r.gkt && <small>đến {r.gkt}</small>}</> : <span className="muted">—</span>}</td>
                   <td className="c-diem so">{r.diem != null ? fmtDiem(r.diem) : <span className="muted">—</span>}</td>
                 </tr>
               ))}

@@ -1406,3 +1406,20 @@ a.lich-dong:hover { background: rgba(255,255,255,.12); color: #fff; }
 .bmd-qua.hien:hover { background: #16A34A; border-color: #16A34A; color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.3); }
 .bmd-qua.an { border-color: #E3DCE8; background: #F6F3F8; color: #5C5363; }
 .bmd-qua.an:hover { background: #5C5363; border-color: #5C5363; color: #fff; box-shadow: 0 6px 16px rgba(23,17,26,.2); }
+/* Báo cáo: cột giờ nhận việc + chức vụ duyệt */
+.bc-bang .c-gio { width: 118px; }
+.bc-bang .c-gio b { font-weight: 800; color: var(--ink); }
+.bc-bang .c-gio small, .bc-bang .c-vt .bc-vtd { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.bc-bang .c-vt .bc-vtd { color: var(--pink-deep); }
+@container bcb (max-width: 900px) { .bc-bang .c-gio { display: none; } }
+/* Duyệt chức vụ sau phỏng vấn */
+.ccv { display: flex; flex-direction: column; gap: 8px; }
+.ccv-luoi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ccv-luoi button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #E8E0EF; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: background .15s, box-shadow .15s, border-color .15s; }
+.ccv-luoi button svg { color: var(--muted); flex: none; }
+.ccv-luoi button:hover { border-color: #F6C9DF; background: #FFF7FB; }
+.ccv-luoi button.on { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 8px 20px rgba(23,17,26,.22), 0 0 0 3px rgba(236,72,153,.22); }
+.ccv-luoi button.on svg { color: #F9A8D4; }
+.ccv-goi { font-size: 11.5px; color: var(--muted); }
+.ttd-cv { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: #FFF1F8; color: var(--pink-deep); font-size: 12px; font-weight: 800; width: fit-content; }
+.ttd-cv em { font-style: normal; font-weight: 600; color: var(--muted); margin-left: 4px; }

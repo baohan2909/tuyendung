@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { CalendarClock, ClipboardCheck, Edit3, History, Lock, LogOut, Mail, RotateCcw, Store, UserCheck, UserX } from 'lucide-react'
+import { CalendarClock, ClipboardCheck, Edit3, History, Lock, LogOut, Mail, RotateCcw, Store, UserCheck, UserX, BadgeCheck } from 'lucide-react'
 import { rpc } from '../lib/api'
 import { congNgay, fmtGio, fmtNgayGio, ngayVN, thu } from '../lib/format'
 import { GD } from '../lib/stages'
 import { Bao, Btn, Chips, Field, Modal, StageTag, useToast } from '../components/ui'
 import { useStaff } from './context'
+import { ChonChucVu } from './ChucVu'
 import { ChonCuaHang } from './stageActions'
 import { LyDoTuChoi } from './LyDo'
 import { NhatKyDs } from './NhatKy'
@@ -44,6 +45,7 @@ export function TheTuyenDung({ h, coSua, onDoi, children }) {
           <Dong ic={Store} nhan={['nhan_viec', 'nghi_viec'].includes(h.trang_thai) ? 'Đã nhận việc' : 'Nhận việc'}>
             <b>{h.noi_lam_viec || <span className="muted">Chưa chọn cửa hàng</span>}</b>
             <small>{h.ngay_nhan_viec ? thu(h.ngay_nhan_viec + 'T12:00:00+07:00', true) + ' ' + dmy(h.ngay_nhan_viec) : 'Chưa có ngày'}{h.gio_nhan_viec ? ' · ca ' + gio5(h.gio_nhan_viec) + (h.gio_ket_thuc ? '–' + gio5(h.gio_ket_thuc) : '') : ''}{h.gioi_tinh ? ' · trang phục ' + h.gioi_tinh.toLowerCase() : ''}</small>
+            {h.vi_tri_duyet_id && <span className="ttd-cv"><BadgeCheck size={13} />{s.tenVT(h.vi_tri_duyet_id)}{h.vi_tri_duyet_id !== h.vi_tri_id ? <em>ứng tuyển {s.tenVT(h.vi_tri_id)}</em> : null}</span>}
             {h.ghi_chu_nhan_viec && <small>“{h.ghi_chu_nhan_viec}”</small>}
           </Dong>
         )}
@@ -86,7 +88,7 @@ export function SuaTuyenDung({ h, dong, xong }) {
   const s = useStaff()
   const bao = useToast()
   const goc = {
-    trang_thai: h.trang_thai, vi_tri_id: String(h.vi_tri_id || ''),
+    trang_thai: h.trang_thai, vi_tri_id: String(h.vi_tri_id || ''), vi_tri_duyet_id: String(h.vi_tri_duyet_id || ''),
     pv_du_kien: vaoO(h.pv_du_kien), pv_thuc_te: vaoO(h.pv_thuc_te),
     cua_hang_du_kien: h.cua_hang_du_kien || '', ngay_nhan_viec: h.ngay_nhan_viec || '',
     gio_nhan_viec: gio5(h.gio_nhan_viec), gio_ket_thuc: gio5(h.gio_ket_thuc), gioi_tinh: h.gioi_tinh || '',
@@ -101,7 +103,7 @@ export function SuaTuyenDung({ h, dong, xong }) {
   const coNV = CO_NV.includes(f.trang_thai)
   const dsTT = [...TT_CHON, ...(TT_CHON.includes(h.trang_thai) ? [] : [h.trang_thai])]
   const doi = Object.keys(goc).filter((k) => f[k] !== goc[k])
-  const doiNV = doi.some((k) => ['cua_hang_du_kien', 'ngay_nhan_viec', 'gio_nhan_viec', 'gio_ket_thuc', 'gioi_tinh', 'ghi_chu_nhan_viec'].includes(k))
+  const doiNV = doi.some((k) => ['vi_tri_duyet_id', 'cua_hang_du_kien', 'ngay_nhan_viec', 'gio_nhan_viec', 'gio_ket_thuc', 'gioi_tinh', 'ghi_chu_nhan_viec'].includes(k))
 
   async function luu() {
     setLoi(null)
@@ -111,6 +113,7 @@ export function SuaTuyenDung({ h, dong, xong }) {
     for (const k of doi) {
       if (k === 'pv_du_kien' || k === 'pv_thuc_te') p[k] = raISO(f[k])
       else if (k === 'vi_tri_id') p[k] = Number(f[k])
+      else if (k === 'vi_tri_duyet_id') p[k] = f[k] ? Number(f[k]) : null
       else p[k] = f[k] || null
     }
     setDang(true)
@@ -162,6 +165,7 @@ export function SuaTuyenDung({ h, dong, xong }) {
         {coNV && (
           <section className="std-khoi">
             <h3>Nhận việc{f.trang_thai === 'nhan_viec' ? ' (đồng bộ sang hồ sơ nhân viên)' : ''}</h3>
+            <ChonChucVu viTri={s.dm.viTri} giaTri={f.vi_tri_duyet_id} onChon={dat('vi_tri_duyet_id')} viTriUngTuyen={h.vi_tri_id} />
             <ChonCuaHang giaTri={f.cua_hang_du_kien} onChon={dat('cua_hang_du_kien')} goiY={[h.khu_vuc_mong_muon, String(h.cho_o || '').split(',')[0]]} />
             <div className="luoi-2">
               <Field kieu="gon" nhan={f.trang_thai === 'nhan_viec' ? 'Ngày nhận việc' : 'Ngày hội nhập dự kiến'} type="date" value={f.ngay_nhan_viec} onChange={dat('ngay_nhan_viec')} />
