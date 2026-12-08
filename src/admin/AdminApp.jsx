@@ -13,6 +13,7 @@ import Settings from './Settings'
 import SangLoc from './SangLoc'
 import NhatKy from './NhatKy'
 import { ChiTietNhanVien, DsNhanVien } from './NhanVien'
+import DoiNgu from './DoiNgu'
 import '../styles/admin.css'
 
 export default function AdminApp() {
@@ -31,6 +32,7 @@ export default function AdminApp() {
           <Route path="bao-cao" element={<Reports />} />
           <Route path="cai-dat" element={<Settings />} />
           <Route path="sang-loc" element={<SangLoc />} />
+          <Route path="doi-ngu" element={<DoiNgu />} />
           <Route path="nhan-vien" element={<DsNhanVien />} />
           <Route path="nhan-vien/:id" element={<ChiTietNhanVien />} />
           <Route path="nhat-ky" element={<NhatKy />} />

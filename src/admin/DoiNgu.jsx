@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, ChevronDown, ExternalLink, Image as ImageIcon, LayoutGrid, MapPin, Maximize2, Minimize2, Phone, Search, Store, Sparkles, Users, X } from 'lucide-react'
+import { rpc, taiGiayTo } from '../lib/api'
+import { useAsync, useLS, usePhim } from '../lib/hooks'
+import { anhChanDung } from '../lib/media'
+import { chuCai, congNgay, fmtDiem, fmtSdt, khongDau, mauAv, ngayVN, phanTram, thu } from '../lib/format'
+import { AnhKho, Empty, Lightbox, Skeleton, Spinner, useToast } from '../components/ui'
+import { KhuAnhVideo } from './Profile'
+import { useStaff } from './context'
+import '../styles/doingu.css'
+
+// ===== Khoảng thời gian =====
+const KY = [
+  { v: 'hom_nay', t: 'Hôm nay' }, { v: '7_ngay', t: '7 ngày' }, { v: 'thang_nay', t: 'Tháng này' },
+  { v: 'thang_truoc', t: 'Tháng trước' }, { v: 'quy', t: 'Quý này' }, { v: 'tuy_chon', t: 'Tùy chọn' }
+]
+function tinhKy(ky, tuChon) {
+  const hn = ngayVN()
+  const [y, m] = hn.split('-').map(Number)
+  const dau = (yy, mm) => yy + '-' + String(mm).padStart(2, '0') + '-01'
+  if (ky === 'hom_nay') return [hn, hn]
+  if (ky === '7_ngay') return [congNgay(hn, -6), hn]
+  if (ky === 'thang_truoc') { const t = dau(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1); return [t, congNgay(dau(y, m), -1)] }
+  if (ky === 'quy') return [dau(y, Math.floor((m - 1) / 3) * 3 + 1), hn]
+  if (ky === 'tuy_chon' && tuChon?.tu && tuChon?.den) return tuChon.tu <= tuChon.den ? [tuChon.tu, tuChon.den] : [tuChon.den, tuChon.tu]
+  return [dau(y, m), hn]
+}
+const dm = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '—')
+const dmy = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—')
+const soNgay = (tu, den) => Math.round((new Date(den + 'T00:00:00Z') - new Date(tu + 'T00:00:00Z')) / 864e5) + 1
+const tenKv = (k) => String(k || '').replace(/^Khu vực\s+/i, '')
+const TT = {
+  thu_viec: { t: 'Thử việc', c: 'tv' },
+  chinh_thuc: { t: 'Chính thức', c: 'ct' },
+  nghi_viec: { t: 'Đã nghỉ', c: 'ng' }
+}
+const anhCua = (r) => r.anh_chinh_nho || r.anh_ut
+const anhLonCua = (r) => r.anh_chinh || r.anh_ut_lon || r.anh_ut
+
+// ===== Trang chính =====
+export default function DoiNgu() {
+  const s = useStaff()
+  const [ky, setKy] = useLS('ns-td-dn-ky', 'thang_nay')
+  const [tuChon, setTuChon] = useLS('ns-td-dn-tc', { tu: '', den: '' })
+  const [kv, setKv] = useState('')
+  const [ch, setCh] = useState('')
+  const [tt, setTt] = useLS('ns-td-dn-tt', 'tat_ca')
+  const [kieu, setKieu] = useLS('ns-td-dn-kieu', 'luoi')
+  const [xem, setXem] = useState(null) // id đang mở
+  const [chieu, setChieu] = useState(false)
+  const [tu, den] = tinhKy(ky, tuChon)
+  const { data, loading, error, reload } = useAsync(() => rpc('td_doi_ngu', { p: { tu, den } }), [tu, den, s.nhip])
+  const ds = data?.ds || []
+
+  // Trình chiếu: ẩn khung quản trị + toàn màn hình
+  useEffect(() => {
+    document.body.classList.toggle('dn-chieu', chieu)
+    if (chieu && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {})
+    if (!chieu && document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    return () => document.body.classList.remove('dn-chieu')
+  }, [chieu])
+  useEffect(() => {
+    const f = () => { if (!document.fullscreenElement) setChieu(false) }
+    document.addEventListener('fullscreenchange', f)
+    return () => document.removeEventListener('fullscreenchange', f)
+  }, [])
+  usePhim(['Escape'], () => { if (!xem && chieu) setChieu(false) }, chieu)
+
+  // Lọc: trạng thái → khu vực → cửa hàng (đếm theo từng tầng để chip luôn đúng số)
+  const theoTT = useMemo(() => ds.filter((r) => (tt === 'tat_ca' ? true : tt === 'dang_lam' ? r.trang_thai !== 'nghi_viec' : r.trang_thai === 'nghi_viec')), [ds, tt])
+  const dsKv = useMemo(() => {
+    const m = new Map()
+    theoTT.forEach((r) => m.set(r.khu_vuc, (m.get(r.khu_vuc) || 0) + 1))
+    return [...m].sort((a, b) => b[1] - a[1])
+  }, [theoTT])
+  const theoKv = useMemo(() => theoTT.filter((r) => !kv || r.khu_vuc === kv), [theoTT, kv])
+  const dsCh = useMemo(() => {
+    const m = new Map()
+    theoKv.forEach((r) => { const o = m.get(r.cua_hang_ma) || { ma: r.cua_hang_ma, ten: r.cua_hang || 'Chưa phân cửa hàng', kv: r.khu_vuc, dia_chi: r.dia_chi, n: 0 }; o.n++; m.set(r.cua_hang_ma, o) })
+    return [...m.values()].sort((a, b) => b.n - a.n || a.ten.localeCompare(b.ten))
+  }, [theoKv])
+  useEffect(() => { if (kv && !dsKv.some(([k]) => k === kv)) setKv('') }, [dsKv]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ch && !dsCh.some((c) => c.ma === ch)) setCh('') }, [dsCh]) // eslint-disable-line react-hooks/exhaustive-deps
+  const hien = useMemo(() => theoKv.filter((r) => !ch || r.cua_hang_ma === ch), [theoKv, ch])
+
+  // Số liệu tổng (theo khu vực / cửa hàng đang chọn, không theo trạng thái)
+  const pham = useMemo(() => ds.filter((r) => (!kv || r.khu_vuc === kv) && (!ch || r.cua_hang_ma === ch)), [ds, kv, ch])
+  const so = useMemo(() => {
+    const dangLam = pham.filter((r) => r.trang_thai !== 'nghi_viec').length
+    const nghi = pham.filter((r) => r.trang_thai === 'nghi_viec')
+    const ngay = Math.max(1, soNgay(data?.tu || tu, data?.den || den))
+    return {
+      tong: pham.length, dangLam, chinhThuc: pham.filter((r) => r.trang_thai === 'chinh_thuc').length,
+      nghi: nghi.length, nghiSom: nghi.filter((r) => (r.so_ngay_lam ?? 99) <= 3).length,
+      tb: pham.length / ngay, ngay,
+      soCh: new Set(pham.map((r) => r.cua_hang_ma)).size, soKv: new Set(pham.map((r) => r.khu_vuc)).size,
+      coAnh: pham.filter((r) => r.anh_chinh).length
+    }
+  }, [pham, data, tu, den])
+  const cot = useMemo(() => { // nhận việc theo ngày (cho biểu đồ nhỏ)
+    const n = Math.min(soNgay(tu, den), 92)
+    const m = new Map(); pham.forEach((r) => m.set(r.ngay_nhan_viec, (m.get(r.ngay_nhan_viec) || 0) + 1))
+    return Array.from({ length: n }, (_, i) => { const d = congNgay(den, i - n + 1); return { d, n: m.get(d) || 0 } })
+  }, [pham, tu, den])
+
+  const iXem = hien.findIndex((r) => r.id === xem)
+  const nhanKy = ky === 'hom_nay' ? 'Hôm nay · ' + dmy(tu) : tu === den ? dmy(tu) : dmy(tu) + ' – ' + dmy(den)
+  const tieuDePham = ch ? (dsCh.find((c) => c.ma === ch)?.ten || '') : kv ? tenKv(kv) : 'Toàn hệ thống'
+
+  return (
+    <div className={'dn' + (chieu ? ' chieu' : '')}>
+      <section className="dn-san">
+        <div className="dn-san-glow a" /><div className="dn-san-glow b" />
+        <div className="dn-dau">
+          <div className="gian">
+            <p className="dn-eyebrow"><Sparkles size={13} />Đội ngũ Nón Sơn · {tieuDePham}</p>
+            <h1>Gương mặt mới <em>{so.tong}</em></h1>
+            <p className="dn-ky"><CalendarDays size={15} />{nhanKy}</p>
+          </div>
+          <div className="dn-cong-cu">
+            <div className="dn-ky-chon" role="tablist">
+              {KY.map((k) => <button key={k.v} type="button" role="tab" aria-selected={ky === k.v} className={ky === k.v ? 'on' : ''} onClick={() => setKy(k.v)}>{k.t}</button>)}
+            </div>
+            {ky === 'tuy_chon' && (
+              <div className="dn-tuy-chon">
+                <input type="date" value={tuChon.tu || tu} onChange={(e) => setTuChon((o) => ({ ...o, tu: e.target.value }))} aria-label="Từ ngày" />
+                <span>→</span>
+                <input type="date" value={tuChon.den || den} onChange={(e) => setTuChon((o) => ({ ...o, den: e.target.value }))} aria-label="Đến ngày" />
+              </div>
+            )}
+            <button type="button" className="dn-nut-chieu" onClick={() => setChieu((x) => !x)}>{chieu ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{chieu ? 'Thoát trình chiếu' : 'Trình chiếu'}</button>
+          </div>
+        </div>
+        <div className="dn-kpi">
+          <KPI nhan="Nhận việc" so={so.tong} phu={'TB ' + so.tb.toFixed(1).replace('.', ',') + ' người / ngày · ' + so.ngay + ' ngày'} chinh />
+          <KPI nhan="Đang làm việc" so={so.dangLam} phu={so.tong ? phanTram(so.dangLam, so.tong) + '% còn làm · ' + so.chinhThuc + ' chính thức' : '—'} mau="xanh" />
+          <KPI nhan="Đã nghỉ" so={so.nghi} phu={so.nghi ? so.nghiSom + ' người nghỉ trong 3 ngày đầu' : 'Chưa có ai nghỉ'} mau="xam" />
+          <KPI nhan="Cửa hàng có người mới" so={so.soCh} phu={so.soKv + ' khu vực · TB ' + (so.soCh ? (so.tong / so.soCh).toFixed(1).replace('.', ',') : '0') + ' người / cửa hàng'} />
+          <div className="dn-cot" aria-label="Nhận việc theo ngày">
+            <span className="dn-cot-nhan">Theo ngày</span>
+            <div className="dn-cot-ve">{cot.map((c) => <i key={c.d} title={dm(c.d) + ': ' + c.n + ' người'} style={{ height: Math.max(4, (c.n / Math.max(1, ...cot.map((x) => x.n))) * 100) + '%', opacity: c.n ? 1 : 0.25 }} />)}</div>
+            <span className="dn-cot-mep"><b>{dm(cot[0]?.d)}</b><b>{dm(cot[cot.length - 1]?.d)}</b></span>
+          </div>
+        </div>
+      </section>
+
+      <div className="dn-loc">
+        <div className="dn-kv" role="tablist" aria-label="Khu vực">
+          <button type="button" className={!kv ? 'on' : ''} onClick={() => { setKv(''); setCh('') }}>Toàn quốc<b>{theoTT.length}</b></button>
+          {dsKv.map(([k, n]) => <button key={k} type="button" className={kv === k ? 'on' : ''} onClick={() => { setKv(kv === k ? '' : k); setCh('') }}>{tenKv(k)}<b>{n}</b></button>)}
+        </div>
+        <div className="dn-loc-phai">
+          <ChonCuaHang ds={dsCh} giaTri={ch} onChon={setCh} />
+          <div className="dn-seg">
+            {[['tat_ca', 'Tất cả'], ['dang_lam', 'Đang làm'], ['nghi', 'Đã nghỉ']].map(([v, t]) => <button key={v} type="button" className={tt === v ? 'on' : ''} onClick={() => setTt(v)}>{t}</button>)}
+          </div>
+          <div className="dn-seg icon" aria-label="Cách xem">
+            <button type="button" className={kieu === 'luoi' ? 'on' : ''} onClick={() => setKieu('luoi')} title="Lưới chân dung"><LayoutGrid size={16} /></button>
+            <button type="button" className={kieu === 'cua_hang' ? 'on' : ''} onClick={() => setKieu('cua_hang')} title="Theo cửa hàng"><Store size={16} /></button>
+            <button type="button" className={kieu === 'ngay' ? 'on' : ''} onClick={() => setKieu('ngay')} title="Theo ngày nhận việc"><CalendarDays size={16} /></button>
+          </div>
+        </div>
+      </div>
+
+      {error ? <div className="card"><Empty tieuDe="Không tải được dữ liệu">{error.message}</Empty></div>
+        : loading && !data ? <div className="dn-luoi">{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} h={330} style={{ borderRadius: 26 }} />)}</div>
+          : !hien.length ? <div className="card dn-trong"><Empty icon={Users} tieuDe="Chưa có nhân sự nhận việc trong khoảng này">Thử chọn khoảng thời gian dài hơn hoặc khu vực khác.</Empty></div>
+            : kieu === 'cua_hang' ? <TheoCuaHang ds={hien} onMo={setXem} />
+              : kieu === 'ngay' ? <TheoNgay ds={hien} hn={data?.hom_nay} onMo={setXem} />
+                : <div className="dn-luoi">{hien.map((r, i) => <The key={r.id} r={r} hn={data?.hom_nay} onMo={() => setXem(r.id)} tre={i} />)}</div>}
+
+      {xem && iXem >= 0 && (
+        <ChiTiet r={hien[iXem]} vt={iXem} tong={hien.length} hn={data?.hom_nay} chieu={chieu}
+          truoc={() => setXem(hien[(iXem - 1 + hien.length) % hien.length].id)} sau={() => setXem(hien[(iXem + 1) % hien.length].id)}
+          dong={() => setXem(null)} coSua={s.coSua} daDoiAnh={() => reload(true)} />
+      )}
+    </div>
+  )
+}
+
+function KPI({ nhan, so, phu, chinh, mau }) {
+  return (
+    <div className={'dn-kpi-o' + (chinh ? ' chinh' : '') + (mau ? ' ' + mau : '')}>
+      <span className="dn-kpi-nhan">{nhan}</span>
+      <b className="dn-kpi-so">{so}</b>
+      <span className="dn-kpi-phu">{phu}</span>
+    </div>
+  )
+}
+
+// Chọn cửa hàng: danh sách có ô tìm, nhóm theo khu vực
+function ChonCuaHang({ ds, giaTri, onChon }) {
+  const [mo, setMo] = useState(false)
+  const [q, setQ] = useState('')
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!mo) return
+    const f = (e) => { if (ref.current && !ref.current.contains(e.target)) setMo(false) }
+    document.addEventListener('mousedown', f)
+    return () => document.removeEventListener('mousedown', f)
+  }, [mo])
+  const chon = ds.find((c) => c.ma === giaTri)
+  const loc = ds.filter((c) => !q || khongDau(c.ten + ' ' + c.ma + ' ' + c.kv).includes(khongDau(q)))
+  return (
+    <div className="dn-ch" ref={ref}>
+      <button type="button" className={'dn-ch-nut' + (chon ? ' on' : '')} onClick={() => setMo((x) => !x)}>
+        <Store size={15} /><span className="cat">{chon ? chon.ten : 'Tất cả cửa hàng'}</span><b>{chon ? chon.n : ds.length}</b><ChevronDown size={15} />
+      </button>
+      {mo && (
+        <div className="dn-ch-pop">
+          <label className="dn-ch-tim"><Search size={15} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm cửa hàng…" /></label>
+          <div className="dn-ch-ds">
+            <button type="button" className={!giaTri ? 'on' : ''} onClick={() => { onChon(''); setMo(false) }}><span className="gian">Tất cả cửa hàng</span><b>{ds.reduce((a, c) => a + c.n, 0)}</b></button>
+            {loc.map((c) => (
+              <button key={c.ma || 'x'} type="button" className={giaTri === c.ma ? 'on' : ''} onClick={() => { onChon(c.ma); setMo(false) }}>
+                <span className="gian"><span className="cat">{c.ten}</span><small>{tenKv(c.kv)}</small></span><b>{c.n}</b>
+              </button>
+            ))}
+            {!loc.length && <p className="nho muted" style={{ padding: 12 }}>Không thấy cửa hàng phù hợp.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Ảnh chân dung: ưu tiên ảnh chính thức, chưa có thì dùng ảnh ứng tuyển, không có ảnh thì chữ cái
+function ChanDung({ r, lon, className = '' }) {
+  const path = lon ? anhLonCua(r) : anhCua(r)
+  const [bg, fg] = mauAv(r.ho_ten)
+  return (
+    <div className={'dn-anh ' + className} style={{ background: bg, color: fg }}>
+      <span className="dn-anh-chu">{chuCai(r.ho_ten)}</span>
+      {path && <AnhKho path={path} alt={r.ho_ten} />}
+    </div>
+  )
+}
+
+function The({ r, hn, onMo, nho, tre = 0 }) {
+  const t = TT[r.trang_thai] || TT.thu_viec
+  const moi = r.ngay_nhan_viec === hn
+  return (
+    <button type="button" className={'dn-the' + (nho ? ' nho' : '') + (r.trang_thai === 'nghi_viec' ? ' da-nghi' : '')} onClick={onMo} style={{ '--tre': Math.min(tre, 24) * 25 + 'ms' }}>
+      <div className="dn-the-anh">
+        <ChanDung r={r} />
+        <span className={'dn-tt ' + t.c}>{t.t}</span>
+        {moi && <span className="dn-moi">Hôm nay</span>}
+        {!r.anh_chinh && !nho && <span className="dn-anh-ut" title="Đang dùng ảnh lúc ứng tuyển"><ImageIcon size={11} />Ảnh ứng tuyển</span>}
+        <div className="dn-the-ten">
+          <b>{r.ho_ten || 'Chưa có tên'}</b>
+          <span>{r.vi_tri || '—'}</span>
+        </div>
+      </div>
+      {!nho && (
+        <div className="dn-the-duoi">
+          <span className="dn-the-ch"><Store size={13} /><span className="cat">{r.cua_hang || 'Chưa phân cửa hàng'}</span></span>
+          <span className="dn-the-ngay">{dm(r.ngay_nhan_viec)}<i>·</i>{r.trang_thai === 'nghi_viec' ? 'làm ' + r.so_ngay_lam + ' ngày' : 'ngày thứ ' + r.so_ngay_lam}</span>
+        </div>
+      )}
+    </button>
+  )
+}
+
+function TheoCuaHang({ ds, onMo }) {
+  const nhom = useMemo(() => {
+    const m = new Map()
+    ds.forEach((r) => { const k = r.cua_hang_ma || 'x'; if (!m.has(k)) m.set(k, { ma: k, ten: r.cua_hang || 'Chưa phân cửa hàng', kv: r.khu_vuc, dia_chi: r.dia_chi, ds: [] }); m.get(k).ds.push(r) })
+    return [...m.values()].sort((a, b) => b.ds.length - a.ds.length || a.ten.localeCompare(b.ten))
+  }, [ds])
+  return (
+    <div className="dn-nhom-ch">
+      {nhom.map((g) => (
+        <section key={g.ma} className="dn-ch-the">
+          <div className="dn-ch-dau">
+            <span className="dn-ch-ic"><Store size={18} /></span>
+            <div className="gian"><b>{g.ten}</b><span><MapPin size={12} />{tenKv(g.kv)}{g.dia_chi ? ' · ' + g.dia_chi : ''}</span></div>
+            <span className="dn-ch-so"><b>{g.ds.length}</b>người</span>
+          </div>
+          <div className="dn-ch-hang">{g.ds.map((r) => <The key={r.id} r={r} onMo={() => onMo(r.id)} nho />)}</div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function TheoNgay({ ds, hn, onMo }) {
+  const nhom = useMemo(() => {
+    const m = new Map()
+    ds.forEach((r) => { if (!m.has(r.ngay_nhan_viec)) m.set(r.ngay_nhan_viec, []); m.get(r.ngay_nhan_viec).push(r) })
+    return [...m].sort((a, b) => (a[0] < b[0] ? 1 : -1))
+  }, [ds])
+  return (
+    <div className="dn-nhom-ngay">
+      {nhom.map(([d, rs]) => (
+        <section key={d}>
+          <div className="dn-ngay-dau">
+            <span className="dn-ngay-so"><b>{d.slice(8, 10)}</b>{'Th ' + Number(d.slice(5, 7))}</span>
+            <div className="gian"><b>{d === hn ? 'Hôm nay' : thu(d + 'T12:00:00+07:00')}</b><span>{dmy(d)}</span></div>
+            <span className="dn-ch-so"><b>{rs.length}</b>người</span>
+          </div>
+          <div className="dn-luoi">{rs.map((r, i) => <The key={r.id} r={r} hn={hn} onMo={() => onMo(r.id)} tre={i} />)}</div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+// ===== Chi tiết 1 nhân sự =====
+function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh }) {
+  const bao = useToast()
+  const [hs, setHs] = useState(null) // hồ sơ ứng tuyển (tải khi cần)
+  const [moHs, setMoHs] = useState(false)
+  const [anhMo, setAnhMo] = useState(null)
+  const [dangTai, setDangTai] = useState(false)
+  const [anhMoi, setAnhMoi] = useState(null)
+  usePhim(['ArrowLeft', 'ArrowRight', 'Escape'], (e) => { if (anhMo != null) return; if (e.key === 'ArrowLeft') truoc(); else if (e.key === 'ArrowRight') sau(); else dong() })
+  useEffect(() => { setHs(null); setMoHs(false); setAnhMoi(null) }, [r.id])
+  useEffect(() => {
+    if (!moHs || hs || !r.ho_so_id) return
+    rpc('td_chi_tiet', { p_id: r.ho_so_id }).then(setHs).catch((e) => { bao(e.message, 'loi'); setMoHs(false) })
+  }, [moHs]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function doiAnh(file) {
+    if (!file) return
+    setDangTai(true)
+    try {
+      const { lon, nho } = await anhChanDung(file)
+      const goc = r.id + '/chinh-' + Date.now()
+      const pLon = await taiGiayTo(goc + '.jpg', new File([lon], 'chinh.jpg', { type: 'image/jpeg' }))
+      const pNho = await taiGiayTo(goc + '-nho.jpg', new File([nho], 'chinh-nho.jpg', { type: 'image/jpeg' }))
+      const kq = await rpc('td_anh_chinh', { p_id: r.id, p_lon: pLon, p_nho: pNho })
+      setAnhMoi(URL.createObjectURL(lon))
+      bao('Đã cập nhật ảnh chính thức cho ' + r.ho_ten)
+      daDoiAnh(kq)
+    } catch (e) { bao(e.message || 'Không tải được ảnh', 'loi') }
+    setDangTai(false)
+  }
+
+  const t = TT[r.trang_thai] || TT.thu_viec
+  const anhUT = (hs?.tep || []).filter((x) => x.loai === 'anh')
+  const videoUT = (hs?.tep || []).filter((x) => x.loai === 'video')
+  return (
+    <div className="dn-ct-nen" onClick={dong}>
+      <div className="dn-ct" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={'Thông tin ' + r.ho_ten}>
+        <button type="button" className="dn-ct-dong" onClick={dong} aria-label="Đóng"><X size={20} /></button>
+        <div className="dn-ct-trai">
+          <div className="dn-ct-anh">
+            {anhMoi ? <div className="dn-anh"><img src={anhMoi} alt={r.ho_ten} /></div> : <ChanDung r={r} lon />}
+            <span className={'dn-tt ' + t.c}>{t.t}</span>
+            {!r.anh_chinh && !anhMoi && <span className="dn-anh-ut lon"><ImageIcon size={12} />Đang dùng ảnh lúc ứng tuyển</span>}
+          </div>
+          {coSua && !chieu && (
+            <label className={'dn-nut-anh' + (dangTai ? ' dang' : '')}>
+              {dangTai ? <Spinner size={16} /> : <Camera size={17} />}
+              {r.anh_chinh || anhMoi ? 'Đổi ảnh chính thức' : 'Cập nhật ảnh chụp tại cửa hàng'}
+              <input type="file" accept="image/*" capture="environment" disabled={dangTai} onChange={(e) => { doiAnh(e.target.files[0]); e.target.value = '' }} />
+            </label>
+          )}
+          {(r.anh_chinh || anhMoi) && <p className="dn-ct-ghi"><Check size={12} />Ảnh chính thức{r.anh_chinh_luc ? ' · cập nhật ' + dm(r.anh_chinh_luc.slice(0, 10)) : ''}</p>}
+        </div>
+        <div className="dn-ct-phai">
+          <p className="dn-eyebrow toi">{r.ma_nv || 'Chưa có mã nhân viên'}{r.ngay_nhan_viec === hn ? ' · nhận việc hôm nay' : ''}</p>
+          <h2>{r.ho_ten || 'Chưa có tên'}</h2>
+          <div className="dn-ct-chip">
+            <span>{r.vi_tri || '—'}</span>
+            <span className={'dn-tt-chip ' + t.c}>{t.t}</span>
+            {r.tuoi != null && <span>{r.tuoi} tuổi</span>}
+          </div>
+          <div className="dn-ct-luoi">
+            <O nhan="Cửa hàng" lon>{r.cua_hang || 'Chưa phân cửa hàng'}{r.dia_chi && <small>{r.dia_chi}</small>}</O>
+            <O nhan="Khu vực">{tenKv(r.khu_vuc)}</O>
+            <O nhan="Ngày nhận việc">{dmy(r.ngay_nhan_viec)}{r.ngay_nhan_viec && <small>{thu(r.ngay_nhan_viec + 'T12:00:00+07:00')}</small>}</O>
+            <O nhan={r.trang_thai === 'nghi_viec' ? 'Thời gian làm' : 'Đang làm'}>{r.so_ngay_lam} ngày{r.trang_thai === 'nghi_viec' && r.ngay_nghi && <small>Nghỉ ngày {dmy(r.ngay_nghi)}</small>}</O>
+            {r.ngay_chinh_thuc && <O nhan="Chính thức từ">{dmy(r.ngay_chinh_thuc)}</O>}
+            {r.diem_tb != null && <O nhan="Điểm phỏng vấn">{fmtDiem(r.diem_tb)}<small>/ 10</small></O>}
+            {!chieu && r.sdt && <O nhan="Điện thoại"><a href={'tel:' + r.sdt}><Phone size={13} />{fmtSdt(r.sdt)}</a></O>}
+          </div>
+          <div className="dn-ct-hs">
+            {!moHs ? (
+              <button type="button" className="dn-hs-nut" onClick={() => setMoHs(true)}><ImageIcon size={16} />Xem lại hồ sơ ứng tuyển<small>ảnh, video phỏng vấn</small><ArrowRight size={16} /></button>
+            ) : !hs ? <div className="dn-hs-cho"><Spinner size={18} />Đang mở hồ sơ ứng tuyển…</div> : (
+              <>
+                <div className="hang" style={{ justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                  <b className="dn-hs-tieu">Hồ sơ ứng tuyển · {r.ma_ho_so}</b>
+                  {!chieu && <Link to={'/quantri/ung-vien/' + r.ho_so_id} className="dn-hs-link"><ExternalLink size={13} />Mở hồ sơ đầy đủ</Link>}
+                </div>
+                <KhuAnhVideo anh={anhUT} video={videoUT} moAnh={setAnhMo} />
+              </>
+            )}
+          </div>
+        </div>
+        <div className="dn-ct-dieu-huong">
+          <button type="button" onClick={truoc} aria-label="Người trước"><ArrowLeft size={18} /></button>
+          <span>{vt + 1} / {tong}</span>
+          <button type="button" onClick={sau} aria-label="Người tiếp"><ArrowRight size={18} /></button>
+        </div>
+      </div>
+      {anhMo != null && <Lightbox ds={anhUT.map((a) => a.duong_dan)} chiSo={anhMo} dong={() => setAnhMo(null)} />}
+    </div>
+  )
+}
+const O = ({ nhan, children, lon }) => <div className={'dn-o' + (lon ? ' lon' : '')}><span>{nhan}</span><b>{children}</b></div>

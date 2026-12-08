@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLS } from '../lib/hooks'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, Briefcase, CalendarDays, Columns3, LayoutGrid, LogOut, Menu as MenuIc, Settings, Users, ExternalLink, Zap, UserCheck, History, PanelLeftClose, PanelLeftOpen, Mic, Download } from 'lucide-react'
+import { BarChart3, Briefcase, CalendarDays, Columns3, LayoutGrid, LogOut, Menu as MenuIc, Settings, Users, ExternalLink, Zap, UserCheck, History, PanelLeftClose, PanelLeftOpen, Mic, Download, Presentation } from 'lucide-react'
 import { useStaff } from './context'
 import { VAI_TRO } from '../lib/stages'
 import { chuCai } from '../lib/format'
@@ -18,6 +18,7 @@ function dsMuc(s) {
     { to: '/quantri/phong-van', ten: 'Phỏng vấn', ic: Mic, badge: s.dem?.hen_pv },
     { to: '/quantri/quy-trinh', ten: 'Quy trình', ic: Columns3 },
     { nhom: 'Nhân sự' },
+    s.vaiTro !== 'phong_van' && { to: '/quantri/doi-ngu', ten: 'Đội ngũ', ic: Presentation },
     s.vaiTro !== 'phong_van' && { to: '/quantri/nhan-vien', ten: 'Nhân viên mới', ic: UserCheck },
     { nhom: 'Quản lý' },
     s.coSua && { to: '/quantri/vi-tri', ten: 'Vị trí tuyển', ic: Briefcase },

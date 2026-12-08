@@ -120,11 +120,15 @@ async function xaHangCho() {
     let kq = {}
     if (mock) kq = await mock.kyUrl(ds)
     else {
-      for (let i = 0; i < ds.length; i += 100) {
-        const phan = ds.slice(i, i + 100)
-        const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(phan, 3600)
-        if (error) throw error
-        for (const d of data || []) if (d.signedUrl) kq[d.path] = d.signedUrl
+      // "ns:" = kho ảnh nhân sự (bucket nhansu), còn lại = kho hồ sơ ứng tuyển
+      for (const [kho, tien] of [[BUCKET, ''], ['nhansu', 'ns:']]) {
+        const nhom = ds.filter((p) => (tien ? p.startsWith(tien) : !p.startsWith('ns:'))).map((p) => p.slice(tien.length))
+        for (let i = 0; i < nhom.length; i += 100) {
+          const phan = nhom.slice(i, i + 100)
+          const { data, error } = await sb.storage.from(kho).createSignedUrls(phan, 3600)
+          if (error) throw error
+          for (const d of data || []) if (d.signedUrl) kq[tien + d.path] = d.signedUrl
+        }
       }
     }
     const het = Date.now() + 3300 * 1000

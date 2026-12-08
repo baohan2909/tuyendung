@@ -83,3 +83,28 @@ export function mimeVideo(file) {
   if (file.type && file.type.startsWith('video/')) return file.type === 'video/x-matroska' ? 'video/webm' : file.type
   return MIME_VIDEO[duoiTep(file, 'mp4')] || 'video/mp4'
 }
+
+// Ảnh chân dung chính thức: cắt giữa theo khung dọc 3:4 → { lon 1200×1600, nho 480×640 }
+export async function anhChanDung(file) {
+  const nguon = await moAnh(file)
+  const [w, h] = coKichThuoc(nguon)
+  const tiLe = 3 / 4
+  let cw = w; let ch = Math.round(w / tiLe)
+  if (ch > h) { ch = h; cw = Math.round(h * tiLe) }
+  const x = Math.round((w - cw) / 2)
+  const y = Math.max(0, Math.round((h - ch) * 0.35)) // ưu tiên phần trên (khuôn mặt)
+  const ve = (W, H, q) => {
+    const c = document.createElement('canvas')
+    c.width = W; c.height = H
+    const g = c.getContext('2d')
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(nguon, x, y, cw, ch, 0, 0, W, H)
+    return new Promise((ok, loi) => c.toBlob((b) => (b ? ok(b) : loi(new Error('Không xử lý được ảnh'))), 'image/jpeg', q))
+  }
+  const k = Math.min(1, 1600 / ch)
+  const lon = await ve(Math.round(cw * k), Math.round(ch * k), 0.88)
+  const nho = await ve(480, 640, 0.82)
+  if (nguon.close) nguon.close()
+  return { lon, nho }
+}
