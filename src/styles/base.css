@@ -323,3 +323,16 @@ h1, h2, h3, h4, p { margin: 0; }
 .btn.den { background: var(--nut-chinh); color: #fff; box-shadow: 0 10px 24px rgba(160,24,154,.24); }
 .btn.den:hover { color: #fff; box-shadow: 0 14px 30px rgba(160,24,154,.32); filter: brightness(1.06); }
 .diem.cao { background: var(--nut-chinh); color: #fff; }
+
+/* Lựa chọn trong biểu mẫu: lưới ô đều, chữ dài tự xuống dòng */
+.chips.o-luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.chips.o-luoi .chip { height: auto; min-height: 48px; padding: 10px 12px; border-radius: 14px; justify-content: flex-start; text-align: left; gap: 10px;
+  background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.3; white-space: normal;
+  box-shadow: inset 0 0 0 1.5px #ECE5F0, 0 1px 2px rgba(23,17,26,.04); }
+.chips.o-luoi .chip:hover { box-shadow: inset 0 0 0 1.5px #F2BBD6, 0 2px 8px rgba(224,21,126,.08); background: #fff; }
+.chips.o-luoi .chip .o-chu { flex: 1; min-width: 0; }
+.chips.o-luoi .chip.tick::before { width: 18px; height: 18px; border: 1.5px solid #CFC7D4; background: #fff; }
+.chips.o-luoi.nhieu .chip.tick::before { border-radius: 6px; }
+.chips.o-luoi .chip.on { background: #FFF1F8; color: #B30E63; font-weight: 700; box-shadow: inset 0 0 0 2px #E0157E, 0 6px 16px rgba(224,21,126,.14); }
+.chips.o-luoi .chip.tick.on::before { border-color: transparent; background-color: #E0157E; box-shadow: 0 0 0 3px rgba(224,21,126,.16); }
+.chips.o-luoi .chip.dai { grid-column: 1 / -1; }

@@ -68,18 +68,18 @@ export function Field({ nhan, batBuoc, loi, goiY, kieu, className = '', children
   )
 }
 
-export function Chips({ ds, giaTri, onChon, nhieu, tick, co = '', trang }) {
+export function Chips({ ds, giaTri, onChon, nhieu, tick, co = '', trang, luoi }) {
   const on = (v) => (nhieu ? (giaTri || []).includes(v) : giaTri === v)
   return (
-    <div className="chips" role={nhieu ? 'group' : 'radiogroup'}>
+    <div className={'chips' + (luoi ? ' o-luoi' + (nhieu ? ' nhieu' : '') : '')} role={nhieu ? 'group' : 'radiogroup'}>
       {ds.map((x) => {
         const v = typeof x === 'string' ? x : x.v
         const t = typeof x === 'string' ? x : x.t
         return (
           <button key={v} type="button" role={nhieu ? 'checkbox' : 'radio'} aria-checked={on(v)}
-            className={['chip', co, tick ? 'tick' : '', trang ? 'trang' : '', on(v) ? 'on' : ''].join(' ')}
+            className={['chip', co, tick ? 'tick' : '', trang ? 'trang' : '', on(v) ? 'on' : '', luoi && String(t).length > 22 ? 'dai' : ''].join(' ')}
             onClick={() => onChon(nhieu ? (on(v) ? giaTri.filter((y) => y !== v) : [...(giaTri || []), v]) : v)}>
-            {t}{x.dem != null && <span className="dem">{x.dem}</span>}
+            {luoi ? <span className="o-chu">{t}</span> : t}{x.dem != null && <span className="dem">{x.dem}</span>}
           </button>
         )
       })}

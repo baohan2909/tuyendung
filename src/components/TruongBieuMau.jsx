@@ -49,7 +49,7 @@ export function TruongBieuMau({ t, f, setF, loi, viTri = [], gon }) {
       <div data-truong={t.ma}>
         {nhanNhom}
         {t.goi_y && <p className="nho muted" style={{ margin: '-4px 0 8px' }}>{t.goi_y}</p>}
-        <Chips ds={ds} giaTri={nhieu ? v || [] : v || ''} onChon={dat} nhieu={nhieu} tick={nhieu} co={ds.length > 4 ? 'sm' : undefined} />
+        <Chips ds={ds} giaTri={nhieu ? v || [] : v || ''} onChon={dat} nhieu={nhieu} tick luoi />
         {coKhac && khac && <div style={{ marginTop: 10 }}><Field kieu={kieuField} nhan="Ghi rõ" value={f[khac] || ''} onChange={(e) => setF((o) => ({ ...o, [khac]: e.target.value }))} placeholder="Ghi rõ lựa chọn khác" /></div>}
         {loiChu}
       </div>
