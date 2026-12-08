@@ -18,7 +18,7 @@ function dsMuc(s) {
     { to: '/quantri/phong-van', ten: 'Phỏng vấn', ic: Mic, badge: s.dem?.hen_pv },
     { to: '/quantri/quy-trinh', ten: 'Quy trình', ic: Columns3 },
     { nhom: 'Nhân sự' },
-    s.vaiTro !== 'phong_van' && { to: '/quantri/doi-ngu', ten: 'Đội ngũ', ic: Presentation },
+    s.vaiTro !== 'phong_van' && { to: '/quantri/hoi-nhap', ten: 'Hội nhập', ic: Presentation },
     s.vaiTro !== 'phong_van' && { to: '/quantri/nhan-vien', ten: 'Nhân viên mới', ic: UserCheck },
     { nhom: 'Quản lý' },
     s.coSua && { to: '/quantri/vi-tri', ten: 'Vị trí tuyển', ic: Briefcase },

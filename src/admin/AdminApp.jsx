@@ -32,7 +32,8 @@ export default function AdminApp() {
           <Route path="bao-cao" element={<Reports />} />
           <Route path="cai-dat" element={<Settings />} />
           <Route path="sang-loc" element={<SangLoc />} />
-          <Route path="doi-ngu" element={<DoiNgu />} />
+          <Route path="hoi-nhap" element={<DoiNgu />} />
+          <Route path="doi-ngu" element={<Navigate to="/quantri/hoi-nhap" replace />} />
           <Route path="nhan-vien" element={<DsNhanVien />} />
           <Route path="nhan-vien/:id" element={<ChiTietNhanVien />} />
           <Route path="nhat-ky" element={<NhatKy />} />

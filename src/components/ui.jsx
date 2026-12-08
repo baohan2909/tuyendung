@@ -297,27 +297,91 @@ export function XacNhanProvider({ children }) {
 }
 
 // ---------- Xem ảnh lớn ----------
-export function Lightbox({ ds, chiSo, dong }) {
+export function Lightbox({ ds, chiSo, dong, nhan }) {
   const [i, setI] = useState(chiSo || 0)
   const url = useSignedUrl(ds[i])
+  const [z, setZ] = useState({ s: 1, x: 0, y: 0 })
+  const khung = useRef(null)
+  const hinh = useRef(null)
+  // Giữ ảnh không trôi ra ngoài khi kéo
+  const kep = (o) => { const w = hinh.current?.offsetWidth || 0, h = hinh.current?.offsetHeight || 0, mx = (o.s - 1) * w / 2, my = (o.s - 1) * h / 2; return { s: o.s, x: Math.max(-mx, Math.min(mx, o.x)), y: Math.max(-my, Math.min(my, o.y)) } }
+  const tro = useRef(new Map()) // các ngón tay / chuột đang giữ
+  const keo = useRef({ da: false, d0: 0, s0: 1 })
+  useEffect(() => { setZ({ s: 1, x: 0, y: 0 }) }, [i])
+  // Phóng quanh điểm (cx, cy) tính từ tâm khung
+  const phong = (heSo, cx = 0, cy = 0) => setZ((o) => {
+    const s2 = Math.min(8, Math.max(1, typeof heSo === 'function' ? heSo(o.s) : o.s * heSo))
+    if (s2 <= 1.001) return { s: 1, x: 0, y: 0 }
+    const k = s2 / o.s
+    return kep({ s: s2, x: cx - (cx - o.x) * k, y: cy - (cy - o.y) * k })
+  })
+  const tam = (e) => { const r = khung.current.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] }
+  useEffect(() => {
+    const el = khung.current
+    if (!el) return
+    const lan = (e) => { e.preventDefault(); const [cx, cy] = tam(e); phong(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0022), cx, cy) }
+    el.addEventListener('wheel', lan, { passive: false })
+    return () => el.removeEventListener('wheel', lan)
+  }, [])
   useEffect(() => {
     const f = (e) => {
       if (e.key === 'Escape') dong()
-      if (e.key === 'ArrowRight') setI((x) => (x + 1) % ds.length)
-      if (e.key === 'ArrowLeft') setI((x) => (x - 1 + ds.length) % ds.length)
+      if (e.key === 'ArrowRight' && ds.length > 1) setI((x) => (x + 1) % ds.length)
+      if (e.key === 'ArrowLeft' && ds.length > 1) setI((x) => (x - 1 + ds.length) % ds.length)
+      if (e.key === '+' || e.key === '=') phong(1.4)
+      if (e.key === '-') phong(1 / 1.4)
+      if (e.key === '0') setZ({ s: 1, x: 0, y: 0 })
     }
     window.addEventListener('keydown', f)
     return () => window.removeEventListener('keydown', f)
   }, [ds.length, dong])
+  const xuong = (e) => {
+    tro.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    keo.current.da = false
+    if (tro.current.size === 2) { const [p, q] = [...tro.current.values()]; keo.current.d0 = Math.hypot(p.x - q.x, p.y - q.y); keo.current.s0 = z.s }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const di = (e) => {
+    const cu = tro.current.get(e.pointerId)
+    if (!cu) return
+    const moi = { x: e.clientX, y: e.clientY }
+    tro.current.set(e.pointerId, moi)
+    if (tro.current.size === 2) { // véo 2 ngón
+      const [p, q] = [...tro.current.values()]
+      const d = Math.hypot(p.x - q.x, p.y - q.y)
+      const r = khung.current.getBoundingClientRect()
+      const cx = (p.x + q.x) / 2 - r.left - r.width / 2, cy = (p.y + q.y) / 2 - r.top - r.height / 2
+      if (keo.current.d0) { const muc = keo.current.s0 * d / keo.current.d0; phong(() => muc, cx, cy) }
+      keo.current.da = true
+      return
+    }
+    const dx = moi.x - cu.x, dy = moi.y - cu.y
+    if (Math.abs(dx) + Math.abs(dy) > 2) keo.current.da = true
+    if (z.s > 1) setZ((o) => kep({ ...o, x: o.x + dx, y: o.y + dy }))
+  }
+  const len = (e) => { tro.current.delete(e.pointerId); if (tro.current.size < 2) keo.current.d0 = 0 }
+  const bamNen = (e) => { if (keo.current.da) { keo.current.da = false; return } if (e.target === e.currentTarget) dong() }
+  const nhapDoi = (e) => { e.stopPropagation(); const [cx, cy] = tam(e); if (z.s > 1) setZ({ s: 1, x: 0, y: 0 }); else phong(2.5, cx, cy) }
   return createPortal(
-    <div className="lightbox" onClick={dong}>
-      {url ? <img src={url} alt={'Ảnh ' + (i + 1)} onClick={(e) => e.stopPropagation()} /> : <Spinner size={30} />}
+    <div className="lightbox" onClick={(e) => e.stopPropagation()}>
+      <div ref={khung} className={'lb-khung' + (z.s > 1 ? ' dang-phong' : '')} onClick={bamNen} onPointerDown={xuong} onPointerMove={di} onPointerUp={len} onPointerCancel={len}>
+        {url ? <img ref={hinh} src={url} alt={nhan?.[i] || 'Ảnh ' + (i + 1)} draggable={false} onClick={(e) => e.stopPropagation()} onDoubleClick={nhapDoi}
+          style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})`, transition: tro.current.size ? 'none' : 'transform .12s ease-out' }} /> : <Spinner size={30} />}
+      </div>
       <IconBtn className="dong" icon={X} nhan="Đóng" kieu="kinh" onClick={dong} />
       {ds.length > 1 && <>
-        <span className="truoc"><IconBtn icon={ChevronLeft} nhan="Ảnh trước" kieu="kinh" onClick={(e) => { e.stopPropagation(); setI((x) => (x - 1 + ds.length) % ds.length) }} /></span>
-        <span className="sau"><IconBtn icon={ChevronRight} nhan="Ảnh sau" kieu="kinh" onClick={(e) => { e.stopPropagation(); setI((x) => (x + 1) % ds.length) }} /></span>
-        <span className="dem-anh">{i + 1} / {ds.length}</span>
+        <span className="truoc"><IconBtn icon={ChevronLeft} nhan="Ảnh trước" kieu="kinh" onClick={() => setI((x) => (x - 1 + ds.length) % ds.length)} /></span>
+        <span className="sau"><IconBtn icon={ChevronRight} nhan="Ảnh sau" kieu="kinh" onClick={() => setI((x) => (x + 1) % ds.length)} /></span>
       </>}
+      <div className="lb-thanh">
+        {(ds.length > 1 || nhan?.[i]) && <span className="lb-dem">{nhan?.[i] || 'Ảnh'}{ds.length > 1 ? ' · ' + (i + 1) + '/' + ds.length : ''}</span>}
+        <span className="lb-zoom">
+          <button type="button" onClick={() => phong(1 / 1.4)} disabled={z.s <= 1} aria-label="Thu nhỏ">−</button>
+          <button type="button" className="tile" onClick={() => setZ({ s: 1, x: 0, y: 0 })} title="Về kích thước vừa màn hình">{Math.round(z.s * 100)}%</button>
+          <button type="button" onClick={() => phong(1.4)} disabled={z.s >= 8} aria-label="Phóng to">+</button>
+        </span>
+        <span className="lb-goi-y">Lăn chuột để phóng to · kéo để di chuyển · nhấp đúp để phóng nhanh</span>
+      </div>
     </div>, document.body)
 }
 

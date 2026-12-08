@@ -284,13 +284,24 @@ h1, h2, h3, h4, p { margin: 0; }
 .o-chon.on { background: var(--ink); border-color: var(--ink); }
 
 /* xem ảnh */
-.lightbox { position: fixed; inset: 0; z-index: 90; background: rgba(12,4,9,.92); display: flex; align-items: center; justify-content: center; animation: hien .2s; }
-.lightbox img { max-width: min(92vw, 1100px); max-height: 86vh; border-radius: 22px; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-.lightbox .dong { position: absolute; top: 18px; right: 18px; }
-.lightbox .truoc, .lightbox .sau { position: absolute; top: 50%; transform: translateY(-50%); }
+.lightbox { position: fixed; inset: 0; z-index: 500; background: rgba(12,4,9,.92); display: flex; align-items: center; justify-content: center; animation: hien .2s; }
+.lightbox .lb-khung { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
+.lightbox .lb-khung.dang-phong { cursor: grab; }
+.lightbox .lb-khung.dang-phong:active { cursor: grabbing; }
+.lightbox img { max-width: min(92vw, 1100px); max-height: 82vh; border-radius: 22px; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.5); transform-origin: center; will-change: transform; -webkit-user-drag: none; }
+.lightbox .dong { position: absolute; top: 18px; right: 18px; z-index: 2; }
+.lightbox .truoc, .lightbox .sau { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; }
 .lightbox .truoc { left: 18px; }
 .lightbox .sau { right: 18px; }
-.lightbox .dem-anh { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.8); font-size: 13px; font-weight: 700; background: rgba(255,255,255,.1); padding: 6px 14px; border-radius: 999px; }
+.lightbox .lb-thanh { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 32px); }
+.lightbox .lb-dem { color: #fff; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.12); padding: 0 14px; height: 36px; display: inline-flex; align-items: center; border-radius: 999px; backdrop-filter: blur(8px); }
+.lightbox .lb-zoom { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.12); backdrop-filter: blur(8px); }
+.lightbox .lb-zoom button { height: 30px; min-width: 30px; padding: 0 8px; border: none; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.lightbox .lb-zoom button.tile { min-width: 58px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.lightbox .lb-zoom button:hover:not(:disabled) { background: rgba(255,255,255,.16); }
+.lightbox .lb-zoom button:disabled { opacity: .35; cursor: default; }
+.lightbox .lb-goi-y { color: rgba(255,255,255,.6); font-size: 12px; font-weight: 600; }
+@media (hover: none) { .lightbox .lb-goi-y { display: none; } }
 
 /* biểu đồ */
 .bieu-do { position: relative; }
