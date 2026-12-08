@@ -1423,3 +1423,38 @@ a.lich-dong:hover { background: rgba(255,255,255,.12); color: #fff; }
 .ccv-goi { font-size: 11.5px; color: var(--muted); }
 .ttd-cv { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: #FFF1F8; color: var(--pink-deep); font-size: 12px; font-weight: 800; width: fit-content; }
 .ttd-cv em { font-style: normal; font-weight: 600; color: var(--muted); margin-left: 4px; }
+
+/* ===== Rà soát giao diện 08/12 ===== */
+/* Danh sách ứng viên / phỏng vấn trên điện thoại: quy tắc cột cố định phía trên đè mất bố cục điện thoại */
+@media (max-width: 640px) {
+  .ds-gon .dg, .ban-lam .ds-gon .dg { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "ten anh vid" "phai nhanh nhanh"; }
+  .ds-gon .dg > .dg-phai { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+  .ds-gon .dg > .dg-nhanh { justify-self: end; }
+  .ds-gon .dg > .dg-giua { min-width: 0; }
+  .ds-gon .dg > .dg-giua.co-av { flex-direction: row; align-items: center; gap: 10px; }
+  .ds-gon .dg-stt { display: none; }
+  .ds-gon .dg-chu { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ds-gon .dg > .dg-phai { justify-self: start; }
+}
+/* Trình dựng biểu mẫu: tiêu đề không bị bóp, dòng câu hỏi xuống 3 hàng khi khung hẹp */
+.bmd .dau-the > .gian { flex: 1 1 280px; min-width: 0; }
+.bmd-nhom { container: bmn / inline-size; }
+@container bmn (max-width: 640px) {
+  .bmd-dong { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "keo nd nut" "keo bb bb" "keo chon chon"; row-gap: 8px; }
+  .bmd-chon { justify-content: flex-start; }
+  .bmd-chon { min-width: 0; }
+  .bmd-chon select { flex: 1 1 180px; max-width: 100%; min-width: 0; }
+  .bmd-dau { flex-wrap: wrap; }
+  .bmd-dau > .gian { flex: 1 1 220px; }
+  .bmd-dau > .hang { margin-left: auto; }
+}
+/* Báo cáo trên khung hẹp: tên ứng viên xuống dòng thay vì bị cắt */
+@container bcb (max-width: 560px) {
+  .bc-bang .c-ten { width: auto; }
+  .bc-bang .c-nhom { width: 128px; }
+  .bc-bang .c-ten small { white-space: nowrap; }
+  .bc-bang td.c-ten { white-space: normal; }
+  .bc-bang .c-ten b, .bc-bang .bc-ten-chu b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+}
+/* Hồ sơ nhân sự (cài đặt): tên giấy tờ không bị bóp khi có 2 công tắc */
+@media (max-width: 640px) { .dong-ns:has(> label + label) { flex-wrap: wrap; row-gap: 8px; } .dong-ns:has(> label + label) > .gian { flex: 1 1 100%; } }

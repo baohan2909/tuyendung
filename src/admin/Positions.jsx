@@ -47,7 +47,7 @@ export default function Positions() {
                 <Btn co="sm" icon={Pencil} onClick={() => setSua(v)}>Sửa</Btn>
               </div>
               <hr className="vach" style={{ margin: '16px 0 6px' }} />
-              <div className="dau-the" style={{ marginBottom: 8 }}><h2 style={{ fontSize: 14.5 }}><ListChecks size={16} style={{ verticalAlign: -3, marginRight: 6 }} />Tiêu chí chấm phỏng vấn · {tc.length}</h2><Btn kieu="trong" co="sm" icon={Plus} onClick={() => setSuaTC({ vi_tri_id: v.id, ten: '', mo_ta: '', trong_so: 1, thu_tu: tc.length + 1, hoat_dong: true })}>Thêm</Btn></div>
+              <div className="dau-the" style={{ marginBottom: 8 }}><h2 style={{ fontSize: 14.5, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><ListChecks size={16} style={{ flex: 'none' }} /><span>Tiêu chí chấm điểm · {tc.length}</span></h2><Btn kieu="trong" co="sm" icon={Plus} onClick={() => setSuaTC({ vi_tri_id: v.id, ten: '', mo_ta: '', trong_so: 1, thu_tu: tc.length + 1, hoat_dong: true })}>Thêm</Btn></div>
               <DsTieuChi ds={tc} sua={setSuaTC} xoa={xoaTC} />
             </section>
           )
