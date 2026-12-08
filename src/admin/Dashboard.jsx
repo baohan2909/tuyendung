@@ -41,7 +41,18 @@ export default function Dashboard() {
     if (vt === 'tat_ca') return d.pheu
     return (d.pheu_vi_tri || []).find((x) => String(x.id) === vt) || null
   }, [d, vt])
-  const tongNguon = (d?.nguon || []).reduce((a, x) => a + x.n, 0)
+  // Nguồn: chỉ tính theo danh sách lựa chọn hiện tại (Cài đặt → Biểu mẫu); "Khác: …" gộp thành Khác; nhãn cũ đã bỏ thì không tính
+  const dsNguon = s.dm.caiDat.form?.nguon_lua_chon || []
+  const { nguon, soCu } = (() => {
+    const m = new Map(); let cu = 0
+    for (const x of d?.nguon || []) {
+      const ten = dsNguon.includes(x.ten) ? x.ten : /^Khác/.test(x.ten) ? 'Khác' : null
+      if (ten) m.set(ten, (m.get(ten) || 0) + x.n)
+      else if (x.ten !== 'Chưa rõ') cu += x.n
+    }
+    return { nguon: [...m].map(([ten, n]) => ({ ten, n })).sort((a, b) => b.n - a.n), soCu: cu }
+  })()
+  const tongNguon = nguon.reduce((a, x) => a + x.n, 0)
   const doiTuan = k.moi_7n_truoc ? Math.round(((k.moi_7n - k.moi_7n_truoc) / k.moi_7n_truoc) * 100) : null
   const xuHuong = (d?.xu_huong || []).map((x) => ({ ngay: x.ngay, n: x.n, nhan: x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7), nhanDai: thu(x.ngay + 'T12:00:00+07:00') + ' ' + x.ngay.slice(8, 10) + '/' + x.ngay.slice(5, 7) }))
   const hnay = ngayVN()
@@ -146,13 +157,14 @@ export default function Dashboard() {
           <section className="card" aria-label="Nguồn hồ sơ">
             <h2 style={{ marginBottom: 16 }}>Nguồn hồ sơ · 30 ngày</h2>
             <div className="cot" style={{ gap: 14 }}>
-              {(d?.nguon || []).map((x) => (
+              {nguon.map((x) => (
                 <div key={x.ten} title={x.ten + ': ' + x.n + ' hồ sơ'}>
                   <div className="hang" style={{ justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}><span className="cat" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>{x.ten}</span><b className="so">{phanTram(x.n, tongNguon)}%</b></div>
                   <div className="thanh"><i style={{ width: phanTram(x.n, tongNguon) + '%' }} /></div>
                 </div>
               ))}
-              {d && !(d.nguon || []).length && <p className="nho muted">Chưa có dữ liệu.</p>}
+              {d && !nguon.length && <p className="nho muted">Chưa có dữ liệu theo danh sách nguồn mới.</p>}
+              {d && soCu > 0 && <p className="nho muted" style={{ margin: 0 }}>Không tính {soCu} lượt chọn nhãn cũ (trước khi tách Facebook, Website, Zalo, TikTok).</p>}
             </div>
           </section>
         </div>
