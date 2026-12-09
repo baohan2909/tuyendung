@@ -176,7 +176,7 @@ export function SuaNgoai({ r, viTri = [], huy, xong, goNguoi }) {
   }, [viTri])
   const [f, setF] = useState({
     ho_ten: r.ho_ten || '', cua_hang_ma: r.cua_hang_ma || '', vi_tri_id: r.vi_tri_id || '', sdt: r.sdt || '',
-    ngay_nhan_viec: r.ngay_nhan_viec || '', trang_thai: r.trang_thai || 'thu_viec', ngay_nghi: r.ngay_nghi || '', ghi_chu: r.ghi_chu || ''
+    ngay_nhan_viec: r.ngay_nhan_viec || '', gio_nhan_viec: r.gio_nhan_viec || '', trang_thai: r.trang_thai || 'thu_viec', ngay_nghi: r.ngay_nghi || '', ghi_chu: r.ghi_chu || ''
   })
   const [dang, setDang] = useState(false)
   const [hoiGo, setHoiGo] = useState(false)
@@ -217,8 +217,9 @@ export function SuaNgoai({ r, viTri = [], huy, xong, goNguoi }) {
             <button type="button" className="sn-goi-y" onClick={() => dat('ngay_nhan_viec')(ngayAnh)}>Lấy ngày chụp ảnh: {ngayAnh.split('-').reverse().join('/')}</button>
           )}
         </div>
-        <Field nhan="Số điện thoại" inputMode="tel" value={f.sdt} onChange={dat('sdt')} placeholder="Chưa có" />
+        <Field nhan="Giờ nhận việc" type="time" value={f.gio_nhan_viec} onChange={dat('gio_nhan_viec')} />
       </div>
+      <Field nhan="Số điện thoại" inputMode="tel" value={f.sdt} onChange={dat('sdt')} placeholder="Chưa có" />
       <div>
         <span className="sn-nhan">Trạng thái</span>
         <div className="sn-nut">

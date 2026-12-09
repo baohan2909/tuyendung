@@ -257,7 +257,7 @@ function The({ r, hn, onMo, nho, tre = 0 }) {
       {!nho && (
         <div className="dn-the-duoi">
           <span className="dn-the-ch"><Store size={13} /><span className="cat">{r.cua_hang || 'Chưa phân cửa hàng'}</span></span>
-          {r.ngay_nhan_viec ? <span className="dn-the-ngay">{dm(r.ngay_nhan_viec)}<i>·</i>{r.trang_thai === 'nghi_viec' ? 'làm ' + r.so_ngay_lam + ' ngày' : 'ngày thứ ' + r.so_ngay_lam}</span>
+          {r.ngay_nhan_viec ? <span className="dn-the-ngay">{dm(r.ngay_nhan_viec)}{r.gio_nhan_viec && <> {r.gio_nhan_viec}</>}<i>·</i>{r.trang_thai === 'nghi_viec' ? 'làm ' + r.so_ngay_lam + ' ngày' : 'ngày thứ ' + r.so_ngay_lam}</span>
             : <span className="dn-the-ngay chua">Chưa có ngày nhận việc</span>}
         </div>
       )}
@@ -418,7 +418,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
             <div className="dn-ct-luoi">
               <O nhan="Cửa hàng" lon>{r.cua_hang || 'Chưa phân cửa hàng'}{r.dia_chi && <small>{r.dia_chi}</small>}</O>
               <O nhan="Khu vực">{tenKv(r.khu_vuc)}</O>
-              {r.ngay_nhan_viec ? <O nhan="Ngày nhận việc">{dmy(r.ngay_nhan_viec)}<small>{thu(r.ngay_nhan_viec + 'T12:00:00+07:00')}</small></O>
+              {r.ngay_nhan_viec ? <O nhan="Ngày nhận việc">{dmy(r.ngay_nhan_viec)}<small>{thu(r.ngay_nhan_viec + 'T12:00:00+07:00')}{r.gio_nhan_viec ? ' · lúc ' + r.gio_nhan_viec : ''}</small></O>
                 : <O nhan="Ngày nhận việc" canh>Chưa có{r.anh_chup_luc && <small>Ảnh chụp {new Date(r.anh_chup_luc).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</small>}</O>}
               {r.so_ngay_lam != null && <O nhan={r.trang_thai === 'nghi_viec' ? 'Thời gian làm' : 'Đang làm'}>{r.so_ngay_lam} ngày{r.trang_thai === 'nghi_viec' && r.ngay_nghi && <small>Nghỉ ngày {dmy(r.ngay_nghi)}</small>}</O>}
               {r.ngay_chinh_thuc && <O nhan="Chính thức từ">{dmy(r.ngay_chinh_thuc)}</O>}
