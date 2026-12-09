@@ -50,6 +50,7 @@ export default function DoiNgu() {
   const [kieu, setKieu] = useLS('ns-td-dn-kieu', 'luoi')
   const [nguon, setNguon] = useLS('ns-td-dn-ng', 'tat_ca') // tat_ca | app | ngoai
   const [moNhap, setMoNhap] = useState(false)
+  const [tim, setTim] = useState('') // ô tìm: tên, cửa hàng, mã NV, SĐT, vị trí, khu vực
   const [xem, setXem] = useState(null) // id đang mở
   const [chieu, setChieu] = useState(false)
   const [tu, den] = tinhKy(ky, tuChon)
@@ -57,10 +58,18 @@ export default function DoiNgu() {
   const dsGoc = data?.ds || []
   const soNgoai = dsGoc.filter((r) => r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung').length
   const soCu = dsGoc.filter((r) => r.loai_ngoai === 'cung_ung').length
-  const ds = useMemo(() => dsGoc.filter((r) => nguon === 'tat_ca' ? true
-    : nguon === 'ngoai' ? r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung'
-    : nguon === 'cung_ung' ? r.loai_ngoai === 'cung_ung'
-    : r.nguon !== 'ngoai'), [dsGoc, nguon])
+  const ds = useMemo(() => {
+    const q = khongDau(tim.trim()).replace(/đ/g, 'd').split(/\s+/).filter(Boolean)
+    const qSo = tim.replace(/\D/g, '')
+    return dsGoc.filter((r) => nguon === 'tat_ca' ? true
+      : nguon === 'ngoai' ? r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung'
+      : nguon === 'cung_ung' ? r.loai_ngoai === 'cung_ung'
+      : r.nguon !== 'ngoai').filter((r) => {
+      if (!q.length) return true
+      const chu = khongDau([r.ho_ten, r.cua_hang, r.cua_hang_ma, r.ma_nv, r.vi_tri, r.khu_vuc, r.ma_ho_so, r.dia_chi].filter(Boolean).join(' ')).replace(/đ/g, 'd')
+      return q.every((w) => chu.includes(w)) || (qSo.length >= 4 && String(r.sdt || '').includes(qSo))
+    })
+  }, [dsGoc, nguon, tim])
 
   // Trình chiếu: ẩn khung quản trị + toàn màn hình
   useEffect(() => {
@@ -148,6 +157,11 @@ export default function DoiNgu() {
           {dsKv.map(([k, n]) => <button key={k} type="button" className={kv === k ? 'on' : ''} onClick={() => { setKv(kv === k ? '' : k); setCh('') }}>{tenKv(k)}<b>{n}</b></button>)}
         </div>
         <div className="dn-loc-phai">
+          <label className={'dn-tim' + (tim ? ' co' : '')}>
+            <Search size={16} />
+            <input value={tim} onChange={(e) => setTim(e.target.value)} placeholder="Tìm tên, cửa hàng, mã NV, SĐT…" aria-label="Tìm kiếm" />
+            {tim && <button type="button" onClick={() => setTim('')} aria-label="Xóa tìm kiếm"><X size={14} /></button>}
+          </label>
           <ChonCuaHang ds={dsCh} giaTri={ch} onChon={setCh} />
           {soNgoai + soCu > 0 && (
             <div className="dn-seg" aria-label="Nguồn tuyển">
@@ -167,7 +181,7 @@ export default function DoiNgu() {
 
       {error ? <div className="card"><Empty tieuDe="Không tải được dữ liệu">{error.message}</Empty></div>
         : loading && !data ? <div className="dn-luoi">{Array.from({ length: 10 }, (_, i) => <Skeleton key={i} h={330} style={{ borderRadius: 26 }} />)}</div>
-          : !hien.length ? <div className="card dn-trong"><Empty icon={Users} tieuDe="Chưa có nhân sự nhận việc trong khoảng này">Thử chọn khoảng thời gian dài hơn hoặc khu vực khác.</Empty></div>
+          : !hien.length ? <div className="card dn-trong"><Empty icon={Users} tieuDe={tim ? 'Không tìm thấy “' + tim.trim() + '”' : 'Chưa có nhân sự nhận việc trong khoảng này'}>{tim ? 'Thử gõ ngắn hơn, hoặc chọn khoảng thời gian dài hơn.' : 'Thử chọn khoảng thời gian dài hơn hoặc khu vực khác.'}</Empty></div>
             : kieu === 'cua_hang' ? <TheoCuaHang ds={hien} onMo={setXem} />
               : kieu === 'ngay' ? <TheoNgay ds={hien} hn={data?.hom_nay} onMo={setXem} />
                 : <div className="dn-luoi">{hien.map((r, i) => <The key={r.id} r={r} hn={data?.hom_nay} onMo={() => setXem(r.id)} tre={i} />)}</div>}

@@ -323,3 +323,15 @@ body.dn-chieu .dn-anh-ut { display: none; }
   .dn-ngoai .dai { display: none; }
   .dn-ngoai .ngan { display: inline; }
 }
+
+/* ===== 09/12: khu vực XUỐNG DÒNG (mọi máy đều thấy đủ, không cuộn ngang ẩn bớt) + ô tìm kiếm ===== */
+.dn-kv { flex: 1 1 100%; flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.dn-loc-phai { flex: 1 1 100%; }
+.dn-tim { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: #F4F0F6; color: #8C8494; flex: 1 1 240px; max-width: 340px; transition: box-shadow .15s, background .15s; }
+.dn-tim:focus-within { background: #fff; box-shadow: inset 0 0 0 2px #E0157E; color: #E0157E; }
+.dn-tim input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: #17111A; }
+.dn-tim input::placeholder { color: #9A92A0; font-weight: 500; }
+.dn-tim button { flex: none; width: 28px; height: 28px; border: none; border-radius: 50%; display: grid; place-items: center; background: #E8E1EC; color: #6B6371; cursor: pointer; }
+.dn-tim.co { background: #FFF1F8; color: #E0157E; }
+@media (max-width: 640px) { .dn-tim { max-width: none; flex-basis: 100%; } }
+body.dn-chieu .dn-tim { display: none; }
