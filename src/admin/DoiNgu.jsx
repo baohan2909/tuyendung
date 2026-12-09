@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, ChevronDown, ExternalLink, Image as ImageIcon, LayoutGrid, MapPin, Maximize2, Minimize2, Phone, Plus, Search, Store, Trash2, UserPlus, Users, X, ZoomIn } from 'lucide-react'
@@ -59,7 +59,6 @@ export default function DoiNgu() {
   const dsGoc = data?.ds || []
   const soNgoai = dsGoc.filter((r) => r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung').length
   const soCu = dsGoc.filter((r) => r.loai_ngoai === 'cung_ung').length
-  const theoCh = useMemo(() => { const m = new Map(); dsGoc.forEach((r) => { if (!m.has(r.cua_hang_ma)) m.set(r.cua_hang_ma, []); m.get(r.cua_hang_ma).push(r) }); return m }, [dsGoc])
   const ds = useMemo(() => {
     const q = khongDau(tim.trim()).replace(/đ/g, 'd').split(/\s+/).filter(Boolean)
     const qSo = tim.replace(/\D/g, '')
@@ -125,7 +124,6 @@ export default function DoiNgu() {
   const tieuDePham = ch ? (dsCh.find((c) => c.ma === ch)?.ten || '') : kv ? tenKv(kv) : 'Toàn hệ thống'
 
   return (
-    <ChCtx.Provider value={theoCh}>
     <div className={'dn' + (chieu ? ' chieu' : '')}>
       <header className="trang-dau dn-dau">
         <div className="tieu">
@@ -197,7 +195,6 @@ export default function DoiNgu() {
       )}
       <NhapNgoaiModal mo={moNhap} dong={() => setMoNhap(false)} dsNgoai={dsGoc.filter((r) => r.nguon === 'ngoai')} xong={() => reload(true)} />
     </div>
-    </ChCtx.Provider>
   )
 }
 
@@ -260,9 +257,6 @@ function ChanDung({ r, lon, className = '' }) {
   )
 }
 
-// Danh sách nhân sự theo cửa hàng (trong khoảng thời gian đang xem) — cho bảng nổi khi rê vào tên cửa hàng
-const ChCtx = createContext(new Map())
-
 // Rê chuột vào ảnh thẻ → hiện ảnh lớn bên cạnh (chỉ máy có chuột)
 const CO_CHUOT = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
 function useNhinTo() {
@@ -302,41 +296,45 @@ function NhinTo({ r, rect }) {
     </div>, document.body)
 }
 
-// Rê vào tên cửa hàng → bảng NGANG hiện toàn bộ nhân sự của cửa hàng đó
-function BangCuaHang({ ma, rect }) {
-  const ds = useContext(ChCtx).get(ma) || []
-  if (!ds.length) return null
+// Chế độ "Theo cửa hàng": rê vào đầu nhóm cửa hàng → hiện TOÀN BỘ nhân sự cửa hàng, ảnh lớn, giữa màn hình
+function BangCuaHang({ g }) {
+  const ds = g.ds
   const vw = window.innerWidth, vh = window.innerHeight
-  const o = 128, gap = 12, pad = 20
-  const toiDa = Math.min(940, vw - 32)
+  const gap = 16, pad = 24
+  const toiDa = Math.min(1480, vw - 48)
+  const o = Math.max(150, Math.min(240, Math.floor((toiDa - pad * 2 - (ds.length - 1) * gap) / Math.max(1, ds.length))))
   const moiHang = Math.max(1, Math.floor((toiDa - pad * 2 + gap) / (o + gap)))
   const cot = Math.min(ds.length, moiHang)
+  const soHang = Math.ceil(ds.length / moiHang)
+  const caoO = o * 4 / 3 + 56
+  const hangToiDa = Math.max(1, Math.floor((vh - 48 - 90 - pad) / (caoO + gap)))
+  const hien = ds.slice(0, moiHang * Math.min(soHang, hangToiDa)), con = ds.length - hien.length
   const w = pad * 2 + cot * o + (cot - 1) * gap
-  const hang = Math.min(2, Math.ceil(ds.length / moiHang))
-  const h = 76 + hang * (o * 4 / 3 + 52) + (hang - 1) * gap + pad
-  const duoi = rect.bottom + 10 + h <= vh - 12 || rect.top < vh / 2
-  const top = duoi ? Math.min(rect.bottom + 10, vh - h - 12) : Math.max(12, rect.top - 10 - h)
-  const left = Math.min(Math.max(16, rect.left + rect.width / 2 - w / 2), vw - w - 16)
-  const hien = ds.slice(0, moiHang * 2), con = ds.length - hien.length
-  const r0 = ds[0]
   return createPortal(
-    <div className="dn-bang-ch" style={{ left, top, width: w }} aria-hidden="true">
-      <div className="dn-bang-dau">
-        <span className="dn-ch-ic"><Store size={17} /></span>
-        <div className="gian"><b>{r0.cua_hang || 'Chưa phân cửa hàng'}</b><span>{tenKv(r0.khu_vuc)}{r0.dia_chi ? ' · ' + r0.dia_chi : ''}</span></div>
-        <span className="dn-ch-so"><b>{ds.length}</b>người</span>
-      </div>
-      <div className="dn-bang-luoi" style={{ gridTemplateColumns: `repeat(${cot}, ${o}px)` }}>
-        {hien.map((x, i) => {
-          const t = TT[x.trang_thai] || TT.thu_viec
-          return (
-            <div key={x.id} className="dn-bang-o">
-              <div className="dn-bang-anh"><ChanDung r={x} /><span className={'dn-tt ' + t.c}>{t.t}</span>{i === hien.length - 1 && con > 0 && <span className="dn-bang-con">+{con}</span>}</div>
-              <b>{x.ho_ten || 'Chưa có tên'}</b>
-              <span>{x.ngay_nhan_viec ? dm(x.ngay_nhan_viec) : 'Chưa có ngày'}{x.loai_ngoai === 'cung_ung' ? ' · Cung ứng' : x.nguon === 'ngoai' ? ' · CH tuyển' : ''}</span>
-            </div>
-          )
-        })}
+    <div className="dn-bang-nen" aria-hidden="true">
+      <div className="dn-bang-ch" style={{ width: w }}>
+        <div className="dn-bang-dau">
+          <span className="dn-ch-ic"><Store size={18} /></span>
+          <div className="gian"><b>{g.ten}</b><span>{tenKv(g.kv)}{g.dia_chi ? ' · ' + g.dia_chi : ''}</span></div>
+          <span className="dn-ch-so"><b>{ds.length}</b>người</span>
+        </div>
+        <div className="dn-bang-luoi" style={{ gridTemplateColumns: `repeat(${cot}, ${o}px)` }}>
+          {hien.map((x, i) => {
+            const t = TT[x.trang_thai] || TT.thu_viec
+            return (
+              <div key={x.id} className="dn-bang-o">
+                <div className="dn-bang-anh">
+                  <ChanDung r={x} lon />
+                  <span className={'dn-tt ' + t.c}>{t.t}</span>
+                  {x.nguon === 'ngoai' && <span className={'dn-ngoai' + (x.loai_ngoai === 'cung_ung' ? ' cu' : '')}>{x.loai_ngoai === 'cung_ung' ? 'Cung ứng' : 'Cửa hàng tuyển'}</span>}
+                  {i === hien.length - 1 && con > 0 && <span className="dn-bang-con">+{con}</span>}
+                </div>
+                <b>{x.ho_ten || 'Chưa có tên'}</b>
+                <span>{[x.vi_tri, x.ngay_nhan_viec ? 'nhận việc ' + dm(x.ngay_nhan_viec) : 'chưa có ngày'].filter(Boolean).join(' · ')}</span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>, document.body)
 }
@@ -345,16 +343,15 @@ function The({ r, hn, onMo, nho, tre = 0 }) {
   const t = TT[r.trang_thai] || TT.thu_viec
   const moi = r.ngay_nhan_viec === hn
   const [to, suKien] = useNhinTo()
-  const [bang, suKienCh] = useNhinTo()
+
   return (
     <button type="button" className={'dn-the' + (nho ? ' nho' : '') + (r.trang_thai === 'nghi_viec' ? ' da-nghi' : '') + (r.nguon === 'ngoai' ? ' ngoai' : '') + (r.loai_ngoai === 'cung_ung' ? ' cu' : '')} onClick={onMo} style={{ '--tre': Math.min(tre, 24) * 25 + 'ms' }}>
       {to && <NhinTo r={r} rect={to} />}
-      {bang && <BangCuaHang ma={r.cua_hang_ma} rect={bang} />}
       <div className="dn-the-anh" {...suKien}>
         <ChanDung r={r} />
         <span className={'dn-tt ' + t.c}>{t.t}</span>
         {moi && <span className="dn-moi">Hôm nay</span>}
-        {r.nguon === 'ngoai' ? (r.loai_ngoai === 'cung_ung' ? <span className="dn-ngoai cu" title="Nhân sự từ đơn vị cung ứng"><Users size={11} />Cung ứng</span>
+        {r.nguon === 'ngoai' ? (r.loai_ngoai === 'cung_ung' ? <span className="dn-ngoai cu" title="Nhân sự từ đơn vị cung ứng"><Users size={11} /><i className="dai">Cung ứng</i><i className="ngan">Cung ứng</i></span>
           : <span className="dn-ngoai" title="Cửa hàng tự tuyển, không qua phỏng vấn trên app"><Store size={11} /><i className="dai">Cửa hàng tuyển</i><i className="ngan">CH tuyển</i></span>)
           : !r.anh_chinh && !nho && <span className="dn-anh-ut" title="Đang dùng ảnh lúc ứng tuyển"><ImageIcon size={11} />Ảnh ứng tuyển</span>}
         <div className="dn-the-ten">
@@ -364,12 +361,24 @@ function The({ r, hn, onMo, nho, tre = 0 }) {
       </div>
       {!nho && (
         <div className="dn-the-duoi">
-          <span className="dn-the-ch" {...suKienCh}><Store size={13} /><span className="cat">{r.cua_hang || 'Chưa phân cửa hàng'}</span></span>
+          <span className="dn-the-ch"><Store size={13} /><span className="cat">{r.cua_hang || 'Chưa phân cửa hàng'}</span></span>
           {r.ngay_nhan_viec ? <span className="dn-the-ngay">{dm(r.ngay_nhan_viec)}<i>·</i>{r.trang_thai === 'nghi_viec' ? 'làm ' + r.so_ngay_lam + ' ngày' : 'ngày thứ ' + r.so_ngay_lam}</span>
             : <span className="dn-the-ngay chua">Chưa có ngày nhận việc</span>}
         </div>
       )}
     </button>
+  )
+}
+
+function DauCuaHang({ g }) {
+  const [mo, suKien] = useNhinTo()
+  return (
+    <div className="dn-ch-dau co-xem" {...suKien}>
+      <span className="dn-ch-ic"><Store size={18} /></span>
+      <div className="gian"><b>{g.ten}</b><span><MapPin size={12} />{tenKv(g.kv)}{g.dia_chi ? ' · ' + g.dia_chi : ''}</span></div>
+      <span className="dn-ch-so"><b>{g.ds.length}</b>người</span>
+      {mo && <BangCuaHang g={g} />}
+    </div>
   )
 }
 
@@ -383,11 +392,7 @@ function TheoCuaHang({ ds, onMo }) {
     <div className="dn-nhom-ch">
       {nhom.map((g) => (
         <section key={g.ma} className="dn-ch-the">
-          <div className="dn-ch-dau">
-            <span className="dn-ch-ic"><Store size={18} /></span>
-            <div className="gian"><b>{g.ten}</b><span><MapPin size={12} />{tenKv(g.kv)}{g.dia_chi ? ' · ' + g.dia_chi : ''}</span></div>
-            <span className="dn-ch-so"><b>{g.ds.length}</b>người</span>
-          </div>
+          <DauCuaHang g={g} />
           <div className="dn-ch-hang">{g.ds.map((r) => <The key={r.id} r={r} onMo={() => onMo(r.id)} nho />)}</div>
         </section>
       ))}

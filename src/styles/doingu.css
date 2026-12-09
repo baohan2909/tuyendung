@@ -350,18 +350,28 @@ body.dn-chieu .dn-tim { display: none; }
 .dn-nhin-ten b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
 .dn-nhin-ten span { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.8); }
 
-/* ===== Rê vào tên cửa hàng → bảng NGANG toàn bộ nhân sự cửa hàng ===== */
-.dn-the-ch { cursor: zoom-in; border-radius: 8px; transition: color .15s; }
-.dn-the-ch:hover .cat { color: #D0106F; text-decoration: underline; text-underline-offset: 3px; }
-.dn-bang-ch { position: fixed; z-index: 150; pointer-events: none; padding: 16px 20px 20px; border-radius: 26px; background: #fff; box-shadow: 0 30px 80px rgba(23,17,26,.28), 0 0 0 1px #ECE5F0; animation: dnNhin .18s ease-out both; }
-.dn-bang-dau { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+/* ===== Chế độ Theo cửa hàng: rê vào đầu nhóm → bảng lớn toàn bộ nhân sự, giữa màn hình ===== */
+.dn-ch-dau.co-xem { cursor: zoom-in; border-radius: 18px; margin: -6px -8px 0; padding: 6px 8px; transition: background .15s; }
+.dn-ch-dau.co-xem:hover { background: #FFF1F8; }
+.dn-ch-dau.co-xem:hover .gian > b { color: #D0106F; }
+.dn-bang-nen { position: fixed; inset: 0; z-index: 150; pointer-events: none; display: grid; place-items: center; background: rgba(23,17,26,.28); backdrop-filter: blur(2px); animation: dnMo .15s ease-out both; }
+@keyframes dnMo { from { opacity: 0; } to { opacity: 1; } }
+.dn-bang-ch { padding: 20px 24px 24px; border-radius: 30px; background: #fff; box-shadow: 0 40px 100px rgba(23,17,26,.35); animation: dnNhin .2s ease-out both; max-width: calc(100vw - 48px); }
+.dn-bang-dau { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .dn-bang-dau .gian { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.dn-bang-dau b { font-size: 16px; font-weight: 800; color: #17111A; }
-.dn-bang-dau .gian span { font-size: 12.5px; color: #8C8494; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dn-bang-luoi { display: grid; gap: 12px; }
+.dn-bang-dau b { font-size: 20px; font-weight: 800; color: #17111A; }
+.dn-bang-dau .gian span { font-size: 13px; color: #8C8494; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn-bang-luoi { display: grid; gap: 16px; }
 .dn-bang-o { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.dn-bang-anh { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; margin-bottom: 5px; }
-.dn-bang-anh .dn-tt { left: 6px; top: 6px; height: 20px; padding: 0 8px; font-size: 10px; }
-.dn-bang-con { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(23,17,26,.62); color: #fff; font-size: 26px; font-weight: 800; }
-.dn-bang-o > b { font-size: 13px; font-weight: 800; color: #17111A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dn-bang-o > span { font-size: 11.5px; font-weight: 600; color: #8C8494; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn-bang-anh { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; margin-bottom: 6px; }
+.dn-bang-anh .dn-anh img { object-position: center 30%; }
+.dn-bang-anh .dn-tt { left: 10px; top: 10px; }
+.dn-bang-anh .dn-ngoai { right: 10px; top: 10px; }
+.dn-bang-con { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(23,17,26,.62); color: #fff; font-size: 34px; font-weight: 800; }
+.dn-bang-o > b { font-size: 15px; font-weight: 800; color: #17111A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn-bang-o > span { font-size: 12.5px; font-weight: 600; color: #8C8494; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Thẻ nhỏ (Theo cửa hàng): nhãn nguồn chỉ còn biểu tượng tròn, không đè nhãn trạng thái */
+.dn-the.nho .dn-ngoai { width: 20px; height: 20px; padding: 0; justify-content: center; }
+.dn-the.nho .dn-ngoai i { display: none !important; }
+.dn-the.nho .dn-ngoai svg { display: block; width: 11px; height: 11px; }
