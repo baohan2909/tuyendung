@@ -55,8 +55,12 @@ export default function DoiNgu() {
   const [tu, den] = tinhKy(ky, tuChon)
   const { data, loading, error, reload } = useAsync(() => rpc('td_doi_ngu', { p: { tu, den } }), [tu, den, s.nhip])
   const dsGoc = data?.ds || []
-  const soNgoai = dsGoc.filter((r) => r.nguon === 'ngoai').length
-  const ds = useMemo(() => dsGoc.filter((r) => nguon === 'tat_ca' || (nguon === 'ngoai' ? r.nguon === 'ngoai' : r.nguon !== 'ngoai')), [dsGoc, nguon])
+  const soNgoai = dsGoc.filter((r) => r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung').length
+  const soCu = dsGoc.filter((r) => r.loai_ngoai === 'cung_ung').length
+  const ds = useMemo(() => dsGoc.filter((r) => nguon === 'tat_ca' ? true
+    : nguon === 'ngoai' ? r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung'
+    : nguon === 'cung_ung' ? r.loai_ngoai === 'cung_ung'
+    : r.nguon !== 'ngoai'), [dsGoc, nguon])
 
   // Trình chiếu: ẩn khung quản trị + toàn màn hình
   useEffect(() => {
@@ -101,7 +105,7 @@ export default function DoiNgu() {
       tb: pham.length / ngay, ngay,
       soCh: new Set(pham.map((r) => r.cua_hang_ma)).size, soKv: new Set(pham.map((r) => r.khu_vuc)).size,
       coAnh: pham.filter((r) => r.anh_chinh).length,
-      ngoai: pham.filter((r) => r.nguon === 'ngoai').length, chuaNgay: pham.filter((r) => !r.ngay_nhan_viec).length
+      ngoai: pham.filter((r) => r.nguon === 'ngoai' && r.loai_ngoai !== 'cung_ung').length, cu: pham.filter((r) => r.loai_ngoai === 'cung_ung').length, chuaNgay: pham.filter((r) => !r.ngay_nhan_viec).length
     }
   }, [pham, data, tu, den])
 
@@ -126,13 +130,13 @@ export default function DoiNgu() {
               <input type="date" value={tuChon.den || den} onChange={(e) => setTuChon((o) => ({ ...o, den: e.target.value }))} aria-label="Đến ngày" />
             </div>
           )}
-          {s.coSua && !chieu && <Btn kieu="trong" icon={UserPlus} onClick={() => setMoNhap(true)}>Nhập tuyển ngoài</Btn>}
+          {s.coSua && !chieu && <Btn kieu="trong" icon={UserPlus} onClick={() => setMoNhap(true)}>Nhập ngoài app</Btn>}
           <Btn kieu="den" orb="trai" icon={chieu ? Minimize2 : Maximize2} onClick={() => setChieu((x) => !x)}>{chieu ? 'Thoát trình chiếu' : 'Trình chiếu'}</Btn>
         </div>
       </header>
 
       <section className="kpis" aria-label="Chỉ số">
-        <KPI nhan="Nhận việc" so={so.tong} cham="#D6006C" nen="#FDEBF3" delta={'TB ' + so.tb.toFixed(1).replace('.', ',') + '/ngày'} ghi={so.ngoai ? 'Gồm ' + so.ngoai + ' tuyển ngoài app' + (so.chuaNgay ? ' (' + so.chuaNgay + ' chưa có ngày)' : '') : so.ngay + ' ngày trong khoảng đã chọn'} />
+        <KPI nhan="Nhận việc" so={so.tong} cham="#D6006C" nen="#FDEBF3" delta={'TB ' + so.tb.toFixed(1).replace('.', ',') + '/ngày'} ghi={so.ngoai || so.cu ? 'Gồm ' + [so.ngoai && so.ngoai + ' tuyển ngoài', so.cu && so.cu + ' cung ứng'].filter(Boolean).join(' · ') + (so.chuaNgay ? ' (' + so.chuaNgay + ' chưa có ngày)' : '') : so.ngay + ' ngày trong khoảng đã chọn'} />
         <KPI nhan="Đang làm việc" so={so.dangLam} cham="#12A37F" nen="#E6F6F0" delta={so.tong ? phanTram(so.dangLam, so.tong) + '%' : null} ghi={so.chinhThuc + ' chính thức · TB ' + (so.ngay ? (so.dangLam / so.ngay).toFixed(1).replace('.', ',') : '0') + '/ngày'} />
         <KPI nhan="Đã nghỉ" so={so.nghi} cham="#8C8494" nen="#F1EDF4" delta={so.nghiSom ? so.nghiSom + ' nghỉ sớm' : null} kieu="xuong" ghi={so.nghi ? 'Nghỉ sớm = trong 3 ngày đầu · TB ' + (so.nghi / Math.max(1, so.ngay)).toFixed(1).replace('.', ',') + '/ngày' : 'Chưa có ai nghỉ'} />
         <KPI nhan="Cửa hàng có người mới" so={so.soCh} cham="#3B6FE0" nen="#EAF0FD" delta={so.soKv + ' khu vực'} ghi={'TB ' + (so.soCh ? (so.tong / so.soCh).toFixed(1).replace('.', ',') : '0') + ' người / cửa hàng'} />
@@ -145,9 +149,9 @@ export default function DoiNgu() {
         </div>
         <div className="dn-loc-phai">
           <ChonCuaHang ds={dsCh} giaTri={ch} onChon={setCh} />
-          {soNgoai > 0 && (
+          {soNgoai + soCu > 0 && (
             <div className="dn-seg" aria-label="Nguồn tuyển">
-              {[['tat_ca', 'Mọi nguồn'], ['app', 'Qua app'], ['ngoai', 'Tuyển ngoài']].map(([v, t]) => <button key={v} type="button" className={(nguon === v ? 'on ' : '') + (v === 'ngoai' ? 'ngoai' : '')} onClick={() => setNguon(v)}>{t}{v === 'ngoai' && <b className="dn-seg-so">{soNgoai}</b>}</button>)}
+              {[['tat_ca', 'Mọi nguồn'], ['app', 'Qua app'], ['ngoai', 'Tuyển ngoài', soNgoai], ['cung_ung', 'Cung ứng', soCu]].filter((x) => x[2] !== 0).map(([v, t, n]) => <button key={v} type="button" className={(nguon === v ? 'on ' : '') + v} onClick={() => setNguon(v)}>{t}{n != null && <b className="dn-seg-so">{n}</b>}</button>)}
             </div>
           )}
           <div className="dn-seg">
@@ -242,12 +246,13 @@ function The({ r, hn, onMo, nho, tre = 0 }) {
   const t = TT[r.trang_thai] || TT.thu_viec
   const moi = r.ngay_nhan_viec === hn
   return (
-    <button type="button" className={'dn-the' + (nho ? ' nho' : '') + (r.trang_thai === 'nghi_viec' ? ' da-nghi' : '') + (r.nguon === 'ngoai' ? ' ngoai' : '')} onClick={onMo} style={{ '--tre': Math.min(tre, 24) * 25 + 'ms' }}>
+    <button type="button" className={'dn-the' + (nho ? ' nho' : '') + (r.trang_thai === 'nghi_viec' ? ' da-nghi' : '') + (r.nguon === 'ngoai' ? ' ngoai' : '') + (r.loai_ngoai === 'cung_ung' ? ' cu' : '')} onClick={onMo} style={{ '--tre': Math.min(tre, 24) * 25 + 'ms' }}>
       <div className="dn-the-anh">
         <ChanDung r={r} />
         <span className={'dn-tt ' + t.c}>{t.t}</span>
         {moi && <span className="dn-moi">Hôm nay</span>}
-        {r.nguon === 'ngoai' ? <span className="dn-ngoai" title="Tuyển ngoài app, không qua phỏng vấn trên app"><UserPlus size={11} />Tuyển ngoài</span>
+        {r.nguon === 'ngoai' ? (r.loai_ngoai === 'cung_ung' ? <span className="dn-ngoai cu" title="Nhân sự từ đơn vị cung ứng"><Users size={11} />Cung ứng</span>
+          : <span className="dn-ngoai" title="Tuyển ngoài app, không qua phỏng vấn trên app"><UserPlus size={11} />Tuyển ngoài</span>)
           : !r.anh_chinh && !nho && <span className="dn-anh-ut" title="Đang dùng ảnh lúc ứng tuyển"><ImageIcon size={11} />Ảnh ứng tuyển</span>}
         <div className="dn-the-ten">
           <b>{r.ho_ten || 'Chưa có tên'}</b>
@@ -321,6 +326,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
   const [phong, setPhong] = useState(null) // mở xem phóng to ảnh chính thức
   const [suaTT, setSuaTT] = useState(false) // đang sửa thông tin (nhân sự tuyển ngoài)
   const ngoai = r.nguon === 'ngoai'
+  const cu = r.loai_ngoai === 'cung_ung'
   usePhim(['ArrowLeft', 'ArrowRight', 'Escape'], (e) => { if (anhMo != null || phong != null) return; if (suaTT) { if (e.key === 'Escape') setSuaTT(false); return } if (e.key === 'ArrowLeft') truoc(); else if (e.key === 'ArrowRight') sau(); else dong() })
   useEffect(() => { setHs(null); setMoHs(false); setAnhMoi({}); setChon(1); setPhong(null); setSuaTT(false) }, [r.id])
   useEffect(() => {
@@ -371,7 +377,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
             {anhMoi[soXem] ? <div className="dn-anh"><img src={anhMoi[soXem]} alt={r.ho_ten} /></div>
               : soXem === 2 ? <div className="dn-anh"><AnhKho path={r.anh_chinh_2} alt={r.ho_ten} /></div> : <ChanDung r={r} lon />}
             <span className={'dn-tt ' + t.c}>{t.t}</span>
-            {ngoai ? <span className="dn-ngoai lon"><UserPlus size={12} />Tuyển ngoài app</span>
+            {ngoai ? <span className={'dn-ngoai lon' + (cu ? ' cu' : '')}>{cu ? <><Users size={12} />Cung ứng</> : <><UserPlus size={12} />Tuyển ngoài app</>}</span>
               : !co1 && <span className="dn-anh-ut lon"><ImageIcon size={12} />Đang dùng ảnh lúc ứng tuyển</span>}
             {dsPhong.length > 0 && <span className="dn-phong-nut"><ZoomIn size={15} />Phóng to</span>}
           </button>
@@ -407,7 +413,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
           {co1 && <p className="dn-ct-ghi"><Check size={12} />Ảnh chính thức{co2 ? ' · 2 ảnh' : ''}{r.anh_chinh_luc ? ' · cập nhật ' + dm(r.anh_chinh_luc.slice(0, 10)) : ''}</p>}
         </div>
         <div className="dn-ct-phai">
-          <p className="dn-eyebrow toi">{ngoai ? <span className="dn-ngoai-chu">Tuyển ngoài app · không qua phỏng vấn trên app</span> : (r.ma_nv || 'Chưa có mã nhân viên')}{r.ngay_nhan_viec === hn ? ' · nhận việc hôm nay' : ''}</p>
+          <p className="dn-eyebrow toi">{ngoai ? <span className={'dn-ngoai-chu' + (cu ? ' cu' : '')}>{cu ? 'Cung ứng · nhân sự từ đơn vị cung ứng' : 'Tuyển ngoài app · không qua phỏng vấn trên app'}</span> : (r.ma_nv || 'Chưa có mã nhân viên')}{r.ngay_nhan_viec === hn ? ' · nhận việc hôm nay' : ''}</p>
           <h2>{r.ho_ten || 'Chưa có tên'}</h2>
           {suaTT ? <SuaNgoai r={r} viTri={viTri} huy={() => setSuaTT(false)} xong={() => { setSuaTT(false); daDoiAnh() }} goNguoi={daGo} /> : (<>
             <div className="dn-ct-chip">
@@ -427,9 +433,9 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
               {!chieu && r.sdt && <O nhan="Điện thoại"><a href={'tel:' + r.sdt}><Phone size={13} />{fmtSdt(r.sdt)}</a></O>}
             </div>
             {ngoai ? (
-              <div className="dn-ct-ngoai">
-                <span className="ic"><UserPlus size={18} /></span>
-                <div className="gian"><b>Nhân sự tuyển ngoài app</b><span>Không có hồ sơ ứng tuyển, video phỏng vấn trên app.{r.anh_goc ? ' Ảnh gốc: ' + r.anh_goc : ''}</span></div>
+              <div className={'dn-ct-ngoai' + (cu ? ' cu' : '')}>
+                <span className="ic">{cu ? <Users size={18} /> : <UserPlus size={18} />}</span>
+                <div className="gian"><b>{cu ? 'Nhân sự cung ứng' : 'Nhân sự tuyển ngoài app'}</b><span>{cu ? 'Do đơn vị cung ứng đưa sang, không có hồ sơ ứng tuyển trên app.' : 'Không có hồ sơ ứng tuyển, video phỏng vấn trên app.'}{r.anh_goc ? ' Ảnh gốc: ' + r.anh_goc : ''}</span></div>
                 {coSua && !chieu && <Btn kieu="den" onClick={() => setSuaTT(true)}>{r.ngay_nhan_viec ? 'Sửa thông tin' : 'Bổ sung ngày nhận việc'}</Btn>}
               </div>
             ) : (

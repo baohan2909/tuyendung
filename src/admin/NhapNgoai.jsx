@@ -66,6 +66,7 @@ export function NhapNgoaiModal({ mo, dong, dsNgoai = [], xong }) {
   const { data: dsCh } = useAsync(() => docBang('cua_hang', [['ten', true]]), [])
   const [hang, setHang] = useState([]) // {k, file, url, hoTen, chTho, ma, goiY, coSan, tt, loi}
   const [chay, setChay] = useState(false)
+  const [loai, setLoai] = useState('tuyen_ngoai')
   const nhapRef = useRef(null)
   const tenCh = (ma) => (dsCh || []).find((c) => c.ma === ma)?.ten
   const timCoSan = (h) => dsNgoai.find((r) => (r.anh_goc && h.file && r.anh_goc.normalize('NFC') === h.file.name.normalize('NFC'))
@@ -96,7 +97,7 @@ export function NhapNgoaiModal({ mo, dong, dsNgoai = [], xong }) {
       try {
         let id = h.coSan?.id
         if (id) await rpc('td_ngoai_luu', { p: { id, ho_ten: h.hoTen, cua_hang_ma: h.ma, ...(h.file ? { anh_goc: h.file.name } : {}) } })
-        else id = (await rpc('td_ngoai_luu', { p: { ho_ten: h.hoTen, cua_hang_ma: h.ma, ...(h.file ? { anh_goc: h.file.name } : {}) } })).id
+        else id = (await rpc('td_ngoai_luu', { p: { ho_ten: h.hoTen, cua_hang_ma: h.ma, loai, ...(h.file ? { anh_goc: h.file.name } : {}) } })).id
         if (h.file) await ganAnh(id, h.file)
         sua(h.k, { tt: 'xong' }); ok++
       } catch (e) { sua(h.k, { tt: 'loi', loi: e.message || 'Lỗi' }) }
@@ -108,13 +109,20 @@ export function NhapNgoaiModal({ mo, dong, dsNgoai = [], xong }) {
   const conLai = hang.filter((h) => h.tt !== 'xong').length
 
   return (
-    <Modal mo={mo} dong={dongHop} rong tieuDe="Nhập nhân sự tuyển ngoài app"
+    <Modal mo={mo} dong={dongHop} rong tieuDe="Nhập nhân sự ngoài app"
       moTa="Chọn ảnh chụp tại cửa hàng, đặt tên file: HỌ TÊN - CỬA HÀNG (vd: Nguyễn Văn A - Biên Hòa 7). App tự tách tên và dò cửa hàng."
       chan={<>
         <Btn kieu="trong" onClick={dongHop} disabled={chay}>{conLai ? 'Hủy' : 'Đóng'}</Btn>
         <Btn kieu="den" icon={Check} loading={chay} disabled={!conLai || thieu.length > 0} onClick={luu}>{conLai ? 'Nhập ' + conLai + ' người' : 'Đã nhập xong'}</Btn>
       </>}>
       <div className="nn">
+        <div className="nn-loai">
+          <span>Nguồn nhân sự</span>
+          <div className="sn-nut">
+            <button type="button" className={loai === 'tuyen_ngoai' ? 'on ngoai' : ''} disabled={chay} onClick={() => setLoai('tuyen_ngoai')}>Tuyển ngoài</button>
+            <button type="button" className={loai === 'cung_ung' ? 'on cu' : ''} disabled={chay} onClick={() => setLoai('cung_ung')}>Cung ứng</button>
+          </div>
+        </div>
         <div className="nn-chon">
           <label className="nn-tha">
             <ImagePlus size={22} />
@@ -176,7 +184,7 @@ export function SuaNgoai({ r, viTri = [], huy, xong, goNguoi }) {
   }, [viTri])
   const [f, setF] = useState({
     ho_ten: r.ho_ten || '', cua_hang_ma: r.cua_hang_ma || '', vi_tri_id: r.vi_tri_id || '', sdt: r.sdt || '',
-    ngay_nhan_viec: r.ngay_nhan_viec || '', trang_thai: r.trang_thai || 'thu_viec', ngay_nghi: r.ngay_nghi || '', ghi_chu: r.ghi_chu || ''
+    ngay_nhan_viec: r.ngay_nhan_viec || '', loai: r.loai_ngoai || 'tuyen_ngoai', trang_thai: r.trang_thai || 'thu_viec', ngay_nghi: r.ngay_nghi || '', ghi_chu: r.ghi_chu || ''
   })
   const [dang, setDang] = useState(false)
   const [hoiGo, setHoiGo] = useState(false)
@@ -203,6 +211,12 @@ export function SuaNgoai({ r, viTri = [], huy, xong, goNguoi }) {
       <div>
         <span className="sn-nhan">Cửa hàng <i>*</i></span>
         <ChonCuaHang giaTri={f.cua_hang_ma} onChon={dat('cua_hang_ma')} />
+      </div>
+      <div>
+        <span className="sn-nhan">Nguồn nhân sự</span>
+        <div className="sn-nut">
+          {[['tuyen_ngoai', 'Tuyển ngoài', 'ngoai'], ['cung_ung', 'Cung ứng', 'cu']].map(([v, t, c]) => <button key={v} type="button" className={f.loai === v ? 'on ' + c : ''} onClick={() => dat('loai')(v)}>{t}</button>)}
+        </div>
       </div>
       <div>
         <span className="sn-nhan">Vị trí</span>

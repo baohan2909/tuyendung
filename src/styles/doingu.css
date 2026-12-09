@@ -282,3 +282,17 @@ body.dn-chieu .dn-anh-ut { display: none; }
 .sn-hoi button { height: 30px; padding: 0 12px; border: none; border-radius: 10px; background: #F4F0F6; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .sn-hoi button.co { background: #C2261B; color: #fff; }
 @media (max-width: 640px) { .sn-2 { grid-template-columns: 1fr; } }
+
+/* ===== Nhân sự CUNG ỨNG — màu xanh lơ đậm (cyan 700), khác chàm "Tuyển ngoài" ===== */
+.dn-ngoai.cu { background: #0E7490; box-shadow: 0 4px 12px rgba(14,116,144,.35); }
+.dn-the.cu .dn-the-anh { box-shadow: inset 0 0 0 2.5px #06B6D4; }
+.dn-ngoai-chu.cu { color: #0E7490; }
+.dn-seg button.cung_ung.on { color: #0E7490; }
+.dn-seg button.cung_ung .dn-seg-so { background: #0E7490; }
+.dn-ct-ngoai.cu { background: #ECFEFF; box-shadow: inset 0 0 0 1px #A5F3FC; }
+.dn-ct-ngoai.cu .ic { background: #0E7490; }
+.dn-ct-ngoai.cu b { color: #164E63; }
+.sn-nut button.on.ngoai { background: #EEF2FF; color: #3730A3; box-shadow: inset 0 0 0 2px #4338CA; }
+.sn-nut button.on.cu { background: #ECFEFF; color: #155E75; box-shadow: inset 0 0 0 2px #0E7490; }
+.nn-loai { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.nn-loai > span { font-size: 12.5px; font-weight: 800; color: #6B6371; }
