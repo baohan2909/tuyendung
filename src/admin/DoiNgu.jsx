@@ -136,7 +136,7 @@ export default function DoiNgu() {
       </header>
 
       <section className="kpis" aria-label="Chỉ số">
-        <KPI nhan="Nhận việc" so={so.tong} cham="#D6006C" nen="#FDEBF3" delta={'TB ' + so.tb.toFixed(1).replace('.', ',') + '/ngày'} ghi={so.ngoai || so.cu ? 'Gồm ' + [so.ngoai && so.ngoai + ' tuyển ngoài', so.cu && so.cu + ' cung ứng'].filter(Boolean).join(' · ') + (so.chuaNgay ? ' (' + so.chuaNgay + ' chưa có ngày)' : '') : so.ngay + ' ngày trong khoảng đã chọn'} />
+        <KPI nhan="Nhận việc" so={so.tong} cham="#D6006C" nen="#FDEBF3" delta={'TB ' + so.tb.toFixed(1).replace('.', ',') + '/ngày'} ghi={so.ngoai || so.cu ? 'Gồm ' + [so.ngoai && so.ngoai + ' cửa hàng tuyển', so.cu && so.cu + ' cung ứng'].filter(Boolean).join(' · ') + (so.chuaNgay ? ' (' + so.chuaNgay + ' chưa có ngày)' : '') : so.ngay + ' ngày trong khoảng đã chọn'} />
         <KPI nhan="Đang làm việc" so={so.dangLam} cham="#12A37F" nen="#E6F6F0" delta={so.tong ? phanTram(so.dangLam, so.tong) + '%' : null} ghi={so.chinhThuc + ' chính thức · TB ' + (so.ngay ? (so.dangLam / so.ngay).toFixed(1).replace('.', ',') : '0') + '/ngày'} />
         <KPI nhan="Đã nghỉ" so={so.nghi} cham="#8C8494" nen="#F1EDF4" delta={so.nghiSom ? so.nghiSom + ' nghỉ sớm' : null} kieu="xuong" ghi={so.nghi ? 'Nghỉ sớm = trong 3 ngày đầu · TB ' + (so.nghi / Math.max(1, so.ngay)).toFixed(1).replace('.', ',') + '/ngày' : 'Chưa có ai nghỉ'} />
         <KPI nhan="Cửa hàng có người mới" so={so.soCh} cham="#3B6FE0" nen="#EAF0FD" delta={so.soKv + ' khu vực'} ghi={'TB ' + (so.soCh ? (so.tong / so.soCh).toFixed(1).replace('.', ',') : '0') + ' người / cửa hàng'} />
@@ -151,7 +151,7 @@ export default function DoiNgu() {
           <ChonCuaHang ds={dsCh} giaTri={ch} onChon={setCh} />
           {soNgoai + soCu > 0 && (
             <div className="dn-seg" aria-label="Nguồn tuyển">
-              {[['tat_ca', 'Mọi nguồn'], ['app', 'Qua app'], ['ngoai', 'Tuyển ngoài', soNgoai], ['cung_ung', 'Cung ứng', soCu]].filter((x) => x[2] !== 0).map(([v, t, n]) => <button key={v} type="button" className={(nguon === v ? 'on ' : '') + v} onClick={() => setNguon(v)}>{t}{n != null && <b className="dn-seg-so">{n}</b>}</button>)}
+              {[['tat_ca', 'Mọi nguồn'], ['app', 'Qua app'], ['ngoai', 'Cửa hàng tuyển', soNgoai], ['cung_ung', 'Cung ứng', soCu]].filter((x) => x[2] !== 0).map(([v, t, n]) => <button key={v} type="button" className={(nguon === v ? 'on ' : '') + v} onClick={() => setNguon(v)}>{t}{n != null && <b className="dn-seg-so">{n}</b>}</button>)}
             </div>
           )}
           <div className="dn-seg">
@@ -252,7 +252,7 @@ function The({ r, hn, onMo, nho, tre = 0 }) {
         <span className={'dn-tt ' + t.c}>{t.t}</span>
         {moi && <span className="dn-moi">Hôm nay</span>}
         {r.nguon === 'ngoai' ? (r.loai_ngoai === 'cung_ung' ? <span className="dn-ngoai cu" title="Nhân sự từ đơn vị cung ứng"><Users size={11} />Cung ứng</span>
-          : <span className="dn-ngoai" title="Tuyển ngoài app, không qua phỏng vấn trên app"><UserPlus size={11} />Tuyển ngoài</span>)
+          : <span className="dn-ngoai" title="Cửa hàng tự tuyển, không qua phỏng vấn trên app"><Store size={11} /><i className="dai">Cửa hàng tuyển</i><i className="ngan">CH tuyển</i></span>)
           : !r.anh_chinh && !nho && <span className="dn-anh-ut" title="Đang dùng ảnh lúc ứng tuyển"><ImageIcon size={11} />Ảnh ứng tuyển</span>}
         <div className="dn-the-ten">
           <b>{r.ho_ten || 'Chưa có tên'}</b>
@@ -304,7 +304,7 @@ function TheoNgay({ ds, hn, onMo }) {
         <section key={d || 'chua'}>
           <div className="dn-ngay-dau">
             {d ? <span className="dn-ngay-so"><b>{d.slice(8, 10)}</b>{'Th ' + Number(d.slice(5, 7))}</span> : <span className="dn-ngay-so chua"><b>?</b>Chưa có</span>}
-            <div className="gian">{d ? <><b>{d === hn ? 'Hôm nay' : thu(d + 'T12:00:00+07:00')}</b><span>{dmy(d)}</span></> : <><b>Chưa có ngày nhận việc</b><span>Nhân sự tuyển ngoài app, cần bổ sung ngày</span></>}</div>
+            <div className="gian">{d ? <><b>{d === hn ? 'Hôm nay' : thu(d + 'T12:00:00+07:00')}</b><span>{dmy(d)}</span></> : <><b>Chưa có ngày nhận việc</b><span>Nhân sự ngoài app, cần bổ sung ngày</span></>}</div>
             <span className="dn-ch-so"><b>{rs.length}</b>người</span>
           </div>
           <div className="dn-luoi">{rs.map((r, i) => <The key={r.id} r={r} hn={hn} onMo={() => onMo(r.id)} tre={i} />)}</div>
@@ -377,7 +377,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
             {anhMoi[soXem] ? <div className="dn-anh"><img src={anhMoi[soXem]} alt={r.ho_ten} /></div>
               : soXem === 2 ? <div className="dn-anh"><AnhKho path={r.anh_chinh_2} alt={r.ho_ten} /></div> : <ChanDung r={r} lon />}
             <span className={'dn-tt ' + t.c}>{t.t}</span>
-            {ngoai ? <span className={'dn-ngoai lon' + (cu ? ' cu' : '')}>{cu ? <><Users size={12} />Cung ứng</> : <><UserPlus size={12} />Tuyển ngoài app</>}</span>
+            {ngoai ? <span className={'dn-ngoai lon' + (cu ? ' cu' : '')}>{cu ? <><Users size={12} />Cung ứng</> : <><Store size={12} />Cửa hàng tuyển</>}</span>
               : !co1 && <span className="dn-anh-ut lon"><ImageIcon size={12} />Đang dùng ảnh lúc ứng tuyển</span>}
             {dsPhong.length > 0 && <span className="dn-phong-nut"><ZoomIn size={15} />Phóng to</span>}
           </button>
@@ -413,7 +413,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
           {co1 && <p className="dn-ct-ghi"><Check size={12} />Ảnh chính thức{co2 ? ' · 2 ảnh' : ''}{r.anh_chinh_luc ? ' · cập nhật ' + dm(r.anh_chinh_luc.slice(0, 10)) : ''}</p>}
         </div>
         <div className="dn-ct-phai">
-          <p className="dn-eyebrow toi">{ngoai ? <span className={'dn-ngoai-chu' + (cu ? ' cu' : '')}>{cu ? 'Cung ứng · nhân sự từ đơn vị cung ứng' : 'Tuyển ngoài app · không qua phỏng vấn trên app'}</span> : (r.ma_nv || 'Chưa có mã nhân viên')}{r.ngay_nhan_viec === hn ? ' · nhận việc hôm nay' : ''}</p>
+          <p className="dn-eyebrow toi">{ngoai ? <span className={'dn-ngoai-chu' + (cu ? ' cu' : '')}>{cu ? 'Cung ứng · nhân sự từ đơn vị cung ứng' : 'Cửa hàng tuyển · không qua phỏng vấn trên app'}</span> : (r.ma_nv || 'Chưa có mã nhân viên')}{r.ngay_nhan_viec === hn ? ' · nhận việc hôm nay' : ''}</p>
           <h2>{r.ho_ten || 'Chưa có tên'}</h2>
           {suaTT ? <SuaNgoai r={r} viTri={viTri} huy={() => setSuaTT(false)} xong={() => { setSuaTT(false); daDoiAnh() }} goNguoi={daGo} /> : (<>
             <div className="dn-ct-chip">
@@ -424,6 +424,7 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
             <div className="dn-ct-luoi">
               <O nhan="Cửa hàng" lon>{r.cua_hang || 'Chưa phân cửa hàng'}{r.dia_chi && <small>{r.dia_chi}</small>}</O>
               <O nhan="Khu vực">{tenKv(r.khu_vuc)}</O>
+              {(r.chieu_cao || r.can_nang) && <O nhan="Chiều cao · Cân nặng">{[r.chieu_cao && r.chieu_cao + ' cm', r.can_nang && r.can_nang + ' kg'].filter(Boolean).join(' · ')}</O>}
               {r.ngay_nhan_viec ? <O nhan="Ngày nhận việc">{dmy(r.ngay_nhan_viec)}<small>{thu(r.ngay_nhan_viec + 'T12:00:00+07:00')}</small></O>
                 : <O nhan="Ngày nhận việc" canh>Chưa có{r.anh_chup_luc && <small>Ảnh chụp {new Date(r.anh_chup_luc).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</small>}</O>}
               {r.so_ngay_lam != null && <O nhan={r.trang_thai === 'nghi_viec' ? 'Thời gian làm' : 'Đang làm'}>{r.so_ngay_lam} ngày{r.trang_thai === 'nghi_viec' && r.ngay_nghi && <small>Nghỉ ngày {dmy(r.ngay_nghi)}</small>}</O>}
@@ -434,8 +435,8 @@ function ChiTiet({ r, vt, tong, hn, chieu, truoc, sau, dong, coSua, daDoiAnh, vi
             </div>
             {ngoai ? (
               <div className={'dn-ct-ngoai' + (cu ? ' cu' : '')}>
-                <span className="ic">{cu ? <Users size={18} /> : <UserPlus size={18} />}</span>
-                <div className="gian"><b>{cu ? 'Nhân sự cung ứng' : 'Nhân sự tuyển ngoài app'}</b><span>{cu ? 'Do đơn vị cung ứng đưa sang, không có hồ sơ ứng tuyển trên app.' : 'Không có hồ sơ ứng tuyển, video phỏng vấn trên app.'}{r.anh_goc ? ' Ảnh gốc: ' + r.anh_goc : ''}</span></div>
+                <span className="ic">{cu ? <Users size={18} /> : <Store size={18} />}</span>
+                <div className="gian"><b>{cu ? 'Nhân sự cung ứng' : 'Nhân sự cửa hàng tuyển'}</b><span>{cu ? 'Do đơn vị cung ứng đưa sang, không có hồ sơ ứng tuyển trên app.' : 'Không có hồ sơ ứng tuyển, video phỏng vấn trên app.'}{r.anh_goc ? ' Ảnh gốc: ' + r.anh_goc : ''}</span></div>
                 {coSua && !chieu && <Btn kieu="den" onClick={() => setSuaTT(true)}>{r.ngay_nhan_viec ? 'Sửa thông tin' : 'Bổ sung ngày nhận việc'}</Btn>}
               </div>
             ) : (

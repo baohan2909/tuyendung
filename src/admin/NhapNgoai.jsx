@@ -103,7 +103,7 @@ export function NhapNgoaiModal({ mo, dong, dsNgoai = [], xong }) {
       } catch (e) { sua(h.k, { tt: 'loi', loi: e.message || 'Lỗi' }) }
     }
     setChay(false)
-    if (ok) { bao('Đã nhập ' + ok + ' nhân sự tuyển ngoài'); xong?.() }
+    if (ok) { bao('Đã nhập ' + ok + ' nhân sự ngoài app'); xong?.() }
   }
   function dongHop() { if (chay) return; hang.forEach((h) => h.url && URL.revokeObjectURL(h.url)); setHang([]); dong() }
   const conLai = hang.filter((h) => h.tt !== 'xong').length
@@ -119,7 +119,7 @@ export function NhapNgoaiModal({ mo, dong, dsNgoai = [], xong }) {
         <div className="nn-loai">
           <span>Nguồn nhân sự</span>
           <div className="sn-nut">
-            <button type="button" className={loai === 'tuyen_ngoai' ? 'on ngoai' : ''} disabled={chay} onClick={() => setLoai('tuyen_ngoai')}>Tuyển ngoài</button>
+            <button type="button" className={loai === 'tuyen_ngoai' ? 'on ngoai' : ''} disabled={chay} onClick={() => setLoai('tuyen_ngoai')}>Cửa hàng tuyển</button>
             <button type="button" className={loai === 'cung_ung' ? 'on cu' : ''} disabled={chay} onClick={() => setLoai('cung_ung')}>Cung ứng</button>
           </div>
         </div>
@@ -215,7 +215,7 @@ export function SuaNgoai({ r, viTri = [], huy, xong, goNguoi }) {
       <div>
         <span className="sn-nhan">Nguồn nhân sự</span>
         <div className="sn-nut">
-          {[['tuyen_ngoai', 'Tuyển ngoài', 'ngoai'], ['cung_ung', 'Cung ứng', 'cu']].map(([v, t, c]) => <button key={v} type="button" className={f.loai === v ? 'on ' + c : ''} onClick={() => dat('loai')(v)}>{t}</button>)}
+          {[['tuyen_ngoai', 'Cửa hàng tuyển', 'ngoai'], ['cung_ung', 'Cung ứng', 'cu']].map(([v, t, c]) => <button key={v} type="button" className={f.loai === v ? 'on ' + c : ''} onClick={() => dat('loai')(v)}>{t}</button>)}
         </div>
       </div>
       <div>

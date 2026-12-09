@@ -296,3 +296,30 @@ body.dn-chieu .dn-anh-ut { display: none; }
 .sn-nut button.on.cu { background: #ECFEFF; color: #155E75; box-shadow: inset 0 0 0 2px #0E7490; }
 .nn-loai { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .nn-loai > span { font-size: 12.5px; font-weight: 800; color: #6B6371; }
+
+/* ===== 09/12: "Cửa hàng tuyển" màu HỒNG thương hiệu + nhãn nguồn nằm GÓC PHẢI trên thẻ (cùng hàng nhãn trạng thái) ===== */
+.dn-ngoai { left: auto; right: 10px; top: 10px; height: 24px; font-size: 11px; }
+.dn-ngoai:not(.cu) { background: #E0157E; box-shadow: 0 4px 12px rgba(224,21,126,.35); }
+.dn-the.ngoai:not(.cu) .dn-the-anh { box-shadow: inset 0 0 0 2.5px #F472B6; }
+.dn-the.ngoai .dn-moi { top: 40px; }
+.dn-the.nho .dn-ngoai { left: auto; right: 6px; top: 6px; height: 20px; padding: 0 7px; font-size: 9.5px; }
+.dn-the.nho.ngoai .dn-moi { top: 30px; }
+.dn-ngoai.lon { left: auto; bottom: auto; right: 14px; top: 14px; height: 28px; }
+.dn-ngoai-chu:not(.cu) { color: #D0106F; }
+.dn-seg button.ngoai.on { color: #D0106F; }
+.dn-seg button.ngoai .dn-seg-so { background: #E0157E; }
+.dn-ct-ngoai:not(.cu) { background: #FFF1F8; box-shadow: inset 0 0 0 1px #FBCFE3; }
+.dn-ct-ngoai:not(.cu) .ic { background: #E0157E; }
+.dn-ct-ngoai:not(.cu) b { color: #9D174D; }
+.sn-nut button.on.ngoai { background: #FFF1F8; color: #B30E63; box-shadow: inset 0 0 0 2px #E0157E; }
+/* Thẻ nhỏ gọn: nhãn nguồn không icon, không đè nhãn trạng thái */
+.dn-the .dn-ngoai { padding: 0 8px; font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+.dn-the .dn-ngoai svg { display: none; }
+.dn-the.ngoai .dn-tt { padding: 0 8px; font-size: 10.5px; }
+.dn-the { container-type: inline-size; container-name: dnthe; }
+.dn-ngoai i { font-style: normal; }
+.dn-ngoai .ngan { display: none; }
+@container dnthe (max-width: 180px) {
+  .dn-ngoai .dai { display: none; }
+  .dn-ngoai .ngan { display: inline; }
+}
