@@ -335,3 +335,17 @@ body.dn-chieu .dn-anh-ut { display: none; }
 .dn-tim.co { background: #FFF1F8; color: #E0157E; }
 @media (max-width: 640px) { .dn-tim { max-width: none; flex-basis: 100%; } }
 body.dn-chieu .dn-tim { display: none; }
+
+/* ===== Rê chuột vào ảnh thẻ → ảnh lớn nổi bên cạnh ===== */
+.dn-nhin-to { position: fixed; z-index: 150; pointer-events: none; border-radius: 28px; overflow: hidden; background: #17111A; box-shadow: 0 30px 80px rgba(23,17,26,.35), 0 0 0 1px rgba(255,255,255,.6); animation: dnNhin .18s ease-out both; transform-origin: left center; }
+.dn-nhin-to.trai { transform-origin: right center; }
+@keyframes dnNhin { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.dn-nhin-to > .dn-anh { position: absolute; inset: 0; }
+.dn-nhin-lon { position: absolute; inset: 0; }
+.dn-nhin-lon img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.dn-nhin-lon .khung { display: none; }
+.dn-nhin-to .dn-tt { left: 16px; top: 16px; height: 28px; font-size: 12px; padding: 0 12px; }
+.dn-nhin-2 { position: absolute; right: 16px; top: 16px; height: 28px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; color: #fff; background: rgba(23,17,26,.55); backdrop-filter: blur(8px); }
+.dn-nhin-ten { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 20px 18px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(180deg, transparent, rgba(23,17,26,.85)); color: #fff; }
+.dn-nhin-ten b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.dn-nhin-ten span { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.8); }

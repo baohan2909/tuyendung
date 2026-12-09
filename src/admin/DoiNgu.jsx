@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, ChevronDown, ExternalLink, Image as ImageIcon, LayoutGrid, MapPin, Maximize2, Minimize2, Phone, Plus, Search, Store, Trash2, UserPlus, Users, X, ZoomIn } from 'lucide-react'
 import { rpc, taiGiayTo } from '../lib/api'
@@ -256,12 +257,53 @@ function ChanDung({ r, lon, className = '' }) {
   )
 }
 
+// Rê chuột vào ảnh thẻ → hiện ảnh lớn bên cạnh (chỉ máy có chuột)
+const CO_CHUOT = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+function useNhinTo() {
+  const [o, setO] = useState(null)
+  const hen = useRef(0)
+  useEffect(() => {
+    if (!o) return
+    const tat = () => setO(null)
+    window.addEventListener('scroll', tat, true); window.addEventListener('blur', tat)
+    return () => { window.removeEventListener('scroll', tat, true); window.removeEventListener('blur', tat) }
+  }, [o])
+  useEffect(() => () => clearTimeout(hen.current), [])
+  if (!CO_CHUOT) return [null, {}]
+  return [o, {
+    onMouseEnter: (e) => { const el = e.currentTarget; clearTimeout(hen.current); hen.current = setTimeout(() => setO(el.getBoundingClientRect()), 280) },
+    onMouseLeave: () => { clearTimeout(hen.current); setO(null) },
+    onMouseDown: () => { clearTimeout(hen.current); setO(null) }
+  }]
+}
+function NhinTo({ r, rect }) {
+  const vw = window.innerWidth, vh = window.innerHeight
+  const h = Math.min(600, vh - 40), w = Math.round(h * 3 / 4)
+  const phai = rect.right + 16 + w <= vw - 12
+  const left = phai ? rect.right + 16 : Math.max(12, rect.left - 16 - w)
+  const top = Math.min(Math.max(20, rect.top + rect.height / 2 - h / 2), vh - h - 20)
+  const t = TT[r.trang_thai] || TT.thu_viec
+  return createPortal(
+    <div className={'dn-nhin-to' + (phai ? '' : ' trai')} style={{ left, top, width: w, height: h }} aria-hidden="true">
+      <ChanDung r={r} />
+      <div className="dn-nhin-lon">{anhLonCua(r) && <AnhKho path={anhLonCua(r)} alt="" />}</div>
+      <span className={'dn-tt ' + t.c}>{t.t}</span>
+      {r.anh_chinh_2 && <span className="dn-nhin-2">2 ảnh</span>}
+      <div className="dn-nhin-ten">
+        <b>{r.ho_ten || 'Chưa có tên'}</b>
+        <span>{[r.vi_tri, r.cua_hang].filter(Boolean).join(' · ') || '—'}</span>
+      </div>
+    </div>, document.body)
+}
+
 function The({ r, hn, onMo, nho, tre = 0 }) {
   const t = TT[r.trang_thai] || TT.thu_viec
   const moi = r.ngay_nhan_viec === hn
+  const [to, suKien] = useNhinTo()
   return (
     <button type="button" className={'dn-the' + (nho ? ' nho' : '') + (r.trang_thai === 'nghi_viec' ? ' da-nghi' : '') + (r.nguon === 'ngoai' ? ' ngoai' : '') + (r.loai_ngoai === 'cung_ung' ? ' cu' : '')} onClick={onMo} style={{ '--tre': Math.min(tre, 24) * 25 + 'ms' }}>
-      <div className="dn-the-anh">
+      {to && <NhinTo r={r} rect={to} />}
+      <div className="dn-the-anh" {...suKien}>
         <ChanDung r={r} />
         <span className={'dn-tt ' + t.c}>{t.t}</span>
         {moi && <span className="dn-moi">Hôm nay</span>}
